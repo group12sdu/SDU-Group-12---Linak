@@ -1,59 +1,3 @@
-# Prerequisites
-*.d
-
-# Compiled Object files
-*.slo
-*.lo
-*.o
-*.obj
-
-# Precompiled Headers
-*.gch
-*.pch
-
-# Linker files
-*.ilk
-
-# Debugger Files
-*.pdb
-
-# Compiled Dynamic libraries
-*.so
-*.dylib
-*.dll
-*.so.*
-
-
-# Fortran module files
-*.mod
-*.smod
-
-# Compiled Static libraries
-*.lai
-*.la
-*.a
-*.lib
-
-# Executables
-*.exe
-*.out
-*.app
-
-# Build directories
-build/
-Build/
-build-*/
-
-# CMake generated files
-CMakeFiles/
-CMakeCache.txt
-cmake_install.cmake
-Makefile
-install_manifest.txt
-compile_commands.json
-
-# Temporary files
-*.tmp
 *.log
 *.bak
 *.swp
@@ -67,3 +11,23 @@ vcpkg_installed/
 # test output & cache
 Testing/
 .cache/
+
+# helping data files in database that are unnecessary
+database/data/
+database/middleman_data
+
+# another files that get created with report
+.DS_Store
+**/.DS_Store
+database/data/.DS_Store
+**/.DS_Store
+database/data/
+Report/main.aux
+Report/main.bbl
+Report/main.blg
+Report/main.fdb_latexmk
+Report/main.fls
+Report/main.lof
+Report/main.lot
+Report/main.toc
+.vscode/settings.json
