@@ -1,33 +1,81 @@
+# OS & Editor files
+.DS_Store
+**/.DS_Store
+.vs/
+.vscode/settings.json
+*.tmp
 *.log
 *.bak
 *.swp
-
-# vcpkg
-vcpkg_installed/
-
-# debug information files
-*.dwo
-
-# test output & cache
-Testing/
 .cache/
 
-# helping data files in database that are unnecessary
-database/data/
-database/middleman_data
+# C / C++ / CMake (HerdingModeRemote)
+*.d
+*.slo
+*.lo
+*.o
+*.obj
+*.gch
+*.pch
+*.ilk
+*.pdb
+*.so
+*.dylib
+*.dll
+*.so.*
+*.mod
+*.smod
+*.lai
+*.la
+*.a
+*.lib
+*.exe
+*.out
+*.app
+*.dwo
+build/
+Build/
+build-*/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+install_manifest.txt
+compile_commands.json
+vcpkg_installed/
+Testing/
 
-# another files that get created with report
-.DS_Store
-**/.DS_Store
-database/data/.DS_Store
-**/.DS_Store
+# Python (backend)
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Laravel / Node (website)
+website/vendor/
+website/node_modules/
+website/.env
+website/.env.backup
+website/.env.production
+website/.phpunit.result.cache
+website/public/build/
+website/public/hot
+website/storage/*.key
+website/bootstrap/ssr/
+
+# Database local data
 database/data/
-Report/main.aux
-Report/main.bbl
-Report/main.blg
-Report/main.fdb_latexmk
-Report/main.fls
-Report/main.lof
-Report/main.lot
-Report/main.toc
-.vscode/settings.json
+database/middleman_data/
+
+# LaTeX (Report)
+Report/*.aux
+Report/*.bbl
+Report/*.blg
+Report/*.fdb_latexmk
+Report/*.fls
+Report/*.lof
+Report/*.lot
+Report/*.toc
+Report/*.out
+Report/*.synctex.gz
