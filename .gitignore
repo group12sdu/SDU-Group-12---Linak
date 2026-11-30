@@ -1,23 +1,24 @@
-# Prerequisites
-*.d
+# OS & Editor files
+.DS_Store
+**/.DS_Store
+.vs/
+.vscode/settings.json
+*.tmp
+*.log
+*.bak
+*.swp
+.cache/
 
-# Compiled Object files
+# C / C++ / CMake (HerdingModeRemote)
+*.d
 *.slo
 *.lo
 *.o
 *.obj
-
-# Precompiled Headers
 *.gch
 *.pch
-
-# Linker files
 *.ilk
-
-# Debugger Files
 *.pdb
-
-# Compiled Dynamic libraries
 *.so
 *.dylib
 *.dll
@@ -26,41 +27,52 @@
 # Fortran module files
 *.mod
 *.smod
-
-# Compiled Static libraries
 *.lai
 *.la
 *.a
 *.lib
-
-# Executables
 *.exe
 *.out
 *.app
-
-# Build directories
+*.dwo
 build/
 Build/
 build-*/
-
-# CMake generated files
 CMakeFiles/
 CMakeCache.txt
 cmake_install.cmake
 Makefile
 install_manifest.txt
 compile_commands.json
+vcpkg_installed/
+Testing/
 
 # Temporary files
 *.tmp
 *.bak
 *.swp
+# Python (backend)
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
 
-# vcpkg
-vcpkg_installed/
+# Laravel / Node (website)
+website/vendor/
+website/node_modules/
+website/.env
+website/.env.backup
+website/.env.production
+website/.phpunit.result.cache
+website/public/build/
+website/public/hot
+website/storage/*.key
+website/bootstrap/ssr/
 
-# debug information files
-*.dwo
+# Database local data
+database/data/
+database/middleman_data/
 
 # test output & cache
 Testing/
@@ -130,3 +142,14 @@ Report/*.fls
 Report/*.nav
 Report/*.snm
 Report/*.vrb
+# LaTeX (Report)
+Report/*.aux
+Report/*.bbl
+Report/*.blg
+Report/*.fdb_latexmk
+Report/*.fls
+Report/*.lof
+Report/*.lot
+Report/*.toc
+Report/*.out
+Report/*.synctex.gz
