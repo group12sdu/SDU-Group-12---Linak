@@ -28,7 +28,7 @@ INSERT INTO user_presets (preset_id, user_id, sit_height_cm, stand_height_cm) VA
 (5, 5, 68, 102),
 (6, 6, 76, 114);
 
-INSERT INTO desks (desk_id, room_id, pairing_code, user_token) VALUES
+INSERT INTO desks (desk_id, room_id, pairing_code, desk_token) VALUES
 (1, 102, 4821, 'dsk_a9f1c84b2e7041a9bc38d15a99'),
 (2, 102, 9152, 'dsk_7e4b91ac0d554a3fae8912c47b'),
 (3, 102, 3340, 'dsk_50c9b81f23aa4d7ea1198c0b2d'),
