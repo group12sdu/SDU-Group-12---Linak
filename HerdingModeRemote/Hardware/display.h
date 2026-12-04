@@ -1,5 +1,5 @@
-#ifndef SSD1306_H
-#define SSD1306_H
+#ifndef DISPLAY_H
+#define DISPLAY_H
 
 #include <cstdint>
 #include <string>
@@ -17,6 +17,7 @@ namespace hardware
         static constexpr std::uint32_t PAGES {8};         // 8 pages of 8 rows: 64 rows
 
         Display();
+        ~Display() = default;
 
         static void clear();  // all pixels off
         static void draw_text(std::uint32_t column, std::uint32_t page, const std::string& text);
@@ -28,4 +29,4 @@ namespace hardware
     };
 }
 
-#endif  // SSD1306_H
+#endif

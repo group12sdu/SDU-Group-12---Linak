@@ -7,8 +7,8 @@
 namespace software{
     class HerdingMode{
         public:
-            const std::string _name;
-            const std::uint16_t _height;
+            const std::string name_;
+            const std::uint16_t height_;
             HerdingMode(std::string& name, std::uint16_t& height);
             ~HerdingMode() = default;
     };

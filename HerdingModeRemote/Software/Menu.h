@@ -10,7 +10,7 @@ namespace software{
         private:
             std::vector<std::string> options_;
             std::size_t GetSelection();
-            void HighlightSelection(std::uint32_t right, std::uint32_t page) const;
+            void HighlightSelection(std::uint32_t column, std::uint32_t page) const;
         public:
             Menu();
             ~Menu() = default;

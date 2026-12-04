@@ -14,6 +14,7 @@ namespace hardware
     public:
         I2cBus(i2c_inst_t* i2c, std::uint32_t sda_pin, std::uint32_t scl_pin,
                std::uint32_t baudrate);
+        ~I2cBus() = default;
 
         // Both return true if all length bytes went through.
         bool write(std::uint8_t address, const std::uint8_t* data, std::size_t length);

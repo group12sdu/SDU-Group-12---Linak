@@ -6,7 +6,7 @@
 namespace sw = software;
 
 sw::HerdingMode::HerdingMode(std::string& name, std::uint16_t& height)
-    : _name{name}, _height{height}
+    : name_{name}, height_{height}
 {
-    std::cout << "Herding mode: " << _name << ", initialised with height: " << _height;
+    std::cout << "Herding mode: " << name_ << ", initialised with height: " << height_;
 }
