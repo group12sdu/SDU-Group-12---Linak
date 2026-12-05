@@ -10,14 +10,14 @@
     @endphp
 
     <section id="admin-employees-view" class="view">
-        <article>
+        <article class="employee-form-card">
             <h2>{{ $isEditing ? 'Edit employee' : 'Add an employee' }}</h2>
             <form method="POST" action="{{ $action }}">
                 @csrf
                 @if ($isEditing) @method('PUT') @endif
 
                 <label for="employee-name">Name</label>
-                <input type="text" id="employee-name" name="name" placeholder="Employee name" value="{{ $val('name') }}" required />
+                <input type="text" id="employee-name" name="name" placeholder="Employee Name" value="{{ $val('name') }}" required />
 
                 <label for="employee-username">Username</label>
                 <input type="text" id="employee-username" name="username" placeholder="Username" value="{{ $val('username') }}" required />
@@ -51,8 +51,11 @@
             </form>
         </article>
 
-        <article>
+        <article class="employee-list-card">
             <h2>All employees</h2>
+            @if ($employees->isEmpty())
+                <p class="empty-state">No employees have been added yet.</p>
+            @endif
             <div class="table-wrap">
                 <table id="employee-table">
                     <thead>

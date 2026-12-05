@@ -73,7 +73,7 @@
             </div>
 
             <div class="desk-status" role="status" aria-live="polite">
-                Current simulated desk height:
+                Current website desk height:
                 <strong id="current-desk-height">{{ $user->desk_height }} cm</strong>
                 <p id="desk-status-message">{{ $mode }}</p>
             </div>
@@ -83,20 +83,22 @@
             <h2>Desks</h2>
             <p>Pick a desk and move it to one of your presets.</p>
             <div class="table-wrap">
-                <table>
+                <table class="shared-desk-table">
                     <thead>
                         <tr>
-                            <th>Desk ID</th><th>Building</th><th>Floor</th><th>Room</th><th>Desk</th><th>Height</th><th>Move to</th>
+                            <th>Desk</th><th>Location</th><th>Height</th><th>Move to</th>
                         </tr>
                     </thead>
                     <tbody>
                         @forelse ($desks as $desk)
                             <tr data-desk-id="{{ $desk->code }}">
-                                <td>{{ $desk->code }}</td>
-                                <td>{{ $desk->building }}</td>
-                                <td>{{ $desk->floor }}</td>
-                                <td>{{ $desk->room }}</td>
-                                <td>{{ $desk->desk_number }}</td>
+                                <td><strong>{{ $desk->code }}</strong></td>
+                                <td class="desk-location">
+                                    Building {{ $desk->building }},
+                                    Floor {{ $desk->floor }},
+                                    Room {{ $desk->room }},
+                                    Desk {{ $desk->desk_number }}
+                                </td>
                                 <td>
                                     <span class="desk-height">{{ $desk->height }} cm</span>
                                     <span @class(['desk-mode', 'is-standing' => $desk->mode === 'Standing', 'is-cleaning' => $desk->mode === 'Cleaning'])>{{ $desk->mode }}</span>
@@ -116,7 +118,7 @@
                                 </td>
                             </tr>
                         @empty
-                            <tr><td colspan="7">No desks yet.</td></tr>
+                            <tr><td colspan="4" class="empty-state">No desks yet.</td></tr>
                         @endforelse
                     </tbody>
                 </table>

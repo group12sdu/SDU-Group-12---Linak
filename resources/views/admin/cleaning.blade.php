@@ -4,7 +4,7 @@
 
 @section('content')
     <section id="admin-cleaning-view" class="view">
-        <article>
+        <article class="cleaning-settings-card">
             <h2>Cleaning preset</h2>
             <p>At the chosen time every desk rises to the cleaning height, so the cleaning staff can reach the floor.</p>
 
@@ -33,7 +33,7 @@
             </form>
         </article>
 
-        <article>
+        <article class="cleaning-status-card">
             <h2>Cleaning mode</h2>
             <p>Status: <strong id="cleaning-status" @class(['status-active' => $setting->active])>{{ $setting->active ? 'Active' : 'Inactive' }}</strong></p>
             <div class="actions">

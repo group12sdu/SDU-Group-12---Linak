@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="csrf-token" content="{{ csrf_token() }}" />
     <title>@yield('title', 'Desk Manager') - UniDesk</title>
-    <link rel="stylesheet" href="{{ asset('css/main.css') }}" />
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body>
     <div id="notification-area" aria-label="Notifications">
@@ -21,7 +21,7 @@
         <h1>UniDesk <span class="brand-dot">.</span></h1>
 
         @auth
-            <nav aria-label="Main navigation">
+            <nav aria-label="Main navigation" class="main-navigation">
                 <a href="{{ route('my-desk') }}" @class(['is-active' => request()->routeIs('my-desk')])>My desk</a>
                 @if (auth()->user()->isAdmin())
                     <a href="{{ route('admin.desks.index') }}" @class(['is-active' => request()->routeIs('admin.desks.*')])>Manage desks</a>
@@ -44,6 +44,5 @@
     </main>
 
     <footer>Desk Manager demo</footer>
-    <script src="{{ asset('js/app.js') }}"></script>
 </body>
 </html>

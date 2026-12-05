@@ -24,9 +24,9 @@ class MyDeskController extends Controller
         ]);
     }
 
-    public function updatePreset(Request $request, string $kind): RedriectResponse
+    public function updatePreset(Request $request, string $kind): RedirectResponse
     {
-        aborr_unless(in_array($kind, User::KINDS, true), 404);
+        abort_unless(in_array($kind, User::KINDS, true), 404);
         $user = $request->user();
 
         $data = $request->validate([
@@ -56,7 +56,7 @@ class MyDeskController extends Controller
 
         $request->user()->update([$kind.'_height' => null]);
 
-        return back()->with('toast', ['info', ucfirst($kind)." preste deleted."]);
+        return back()->with('toast', ['info', ucfirst($kind)." preset deleted."]);
     }
 
     public function moveDesk(Request $request, Desk $desk): RedirectResponse
@@ -78,18 +78,32 @@ class MyDeskController extends Controller
 
     public function useOwnDesk(Request $request): RedirectResponse
     {
-        $kind = $request->validate(['kind' => ['required', Rule::in(User::KINDS)]])['kind'];
+        $kind = $request->validate([
+            'kind' => ['required', Rule::in(User::KINDS)],
+        ])['kind'];
 
         if ($this->cleaning->isActive()) {
-            return back()->with('toast', ['warning', "Desks are locked while in the cleaning mode."]);
+            return back()->with('toast', [
+                'warning',
+                'Desks are locked while in cleaning mode.',
+            ]);
         }
 
         $user = $request->user();
         $height = $user->preset($kind);
+
         if ($height === null) {
-            return back()->with('toast', ['error', "You have no {$kind} preset yet. Set one first."]);
+            return back()->with('toast', [
+                'error',
+                "You have no {$kind} preset yet. Set one first.",
+            ]);
         }
 
-        return back()->with('toast', ['success', "Your desk was sent to {$kind} height ({$height} cm)."]);
+        $user->update(['desk_height' => $height]);
+
+        return back()->with('toast', [
+            'success',
+            "Your website desk state was set to {$height} cm ({$kind}).",
+        ]);
     }
 }

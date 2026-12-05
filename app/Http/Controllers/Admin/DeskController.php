@@ -17,8 +17,13 @@ class DeskController extends Controller
     public function index()
     {
         return view('admin.desks', [
-            'desks' => Desk::orderBy('building')->orderBy('floor')->orderBy('room')->orderBy('desk_number')->get(),
-            'locked' => $this->cleaning->isActive()
+            'desks' => Desk::query()
+                ->orderBy('building')
+                ->orderBy('floor')
+                ->orderBy('room')
+                ->orderBy('desk_number')
+                ->get(),
+            'locked' => $this->cleaning->isActive(),
         ]);
     }
 
@@ -49,7 +54,11 @@ class DeskController extends Controller
         }
 
         $validator = validator($request->all(), [
-            'height' => ['required', 'integer', 'between'.User::MIN_HEIGHT.','.User::MAX_HEIGHT]
+            'height' => [
+                'required',
+                'integer',
+                'between:' . User::MIN_HEIGHT . ',' . User::MAX_HEIGHT,
+            ],
         ]);
         if ($validator->fails()) {
             return back()->with('toast', ['error', "Desk {$desk->code}: enter a whole number between ".User::MIN_HEIGHT." and ".User::MAX_HEIGHT." cm."]);
@@ -60,8 +69,9 @@ class DeskController extends Controller
             $desk->update(['height' => $height, 'mode' => 'Custom']);
             return back()->with('toast', ['success', "Desk {$desk->code} height set to {$height} cm."]);
         }
-    }
 
+        return back()->with('toast', ['info', "Desk {$desk->code} is already set to {$height} cm."]);
+    }
     public function destroy(Desk $desk): RedirectResponse
     {
         $code = $desk->code;

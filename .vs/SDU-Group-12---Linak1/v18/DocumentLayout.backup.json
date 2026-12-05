@@ -3,36 +3,60 @@
   "WorkspaceRootPath": "C:\\Users\\petre\\source\\repos\\SDU-Group-12---Linak1\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\petre\\source\\repos\\SDU-Group-12---Linak1\\index.html||{40D31677-CBC0-4297-A9EF-89D907823A98}",
-      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:index.html||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\petre\\.copilot\\plans\\plan-implement-login-and-role-access.md||{EFC0BB08-EA7D-40C6-A696-C870411A895B}|MarkdownSecurePreview"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\petre\\source\\repos\\SDU-Group-12---Linak1\\js\\login.js||{14D17961-FE51-464D-9111-C4AF11D7D99A}",
-      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:js\\login.js||{14D17961-FE51-464D-9111-C4AF11D7D99A}"
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\petre\\.copilot\\plans\\plan-recheck-laravel-website-before-feature-work.md||{EFC0BB08-EA7D-40C6-A696-C870411A895B}|MarkdownSecurePreview"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\petre\\source\\repos\\SDU-Group-12---Linak1\\js\\employees.js||{14D17961-FE51-464D-9111-C4AF11D7D99A}",
-      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:js\\employees.js||{14D17961-FE51-464D-9111-C4AF11D7D99A}"
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\petre\\.copilot\\plans\\plan-split-frontend-javascript-into-modules.md||{EFC0BB08-EA7D-40C6-A696-C870411A895B}|MarkdownSecurePreview"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\petre\\source\\repos\\SDU-Group-12---Linak1\\js\\app.js||{14D17961-FE51-464D-9111-C4AF11D7D99A}",
-      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:js\\app.js||{14D17961-FE51-464D-9111-C4AF11D7D99A}"
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\petre\\.copilot\\plans\\plan-organize-frontend-files.md||{EFC0BB08-EA7D-40C6-A696-C870411A895B}|MarkdownSecurePreview"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\petre\\source\\repos\\SDU-Group-12---Linak1\\js\\desks.js||{14D17961-FE51-464D-9111-C4AF11D7D99A}",
-      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:js\\desks.js||{14D17961-FE51-464D-9111-C4AF11D7D99A}"
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\petre\\source\\repos\\SDU-Group-12---Linak1\\resources\\views\\admin\\employees.blade.php||{3B902123-F8A7-4915-9F01-361F908088D0}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:resources\\views\\admin\\employees.blade.php||{3B902123-F8A7-4915-9F01-361F908088D0}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\petre\\source\\repos\\SDU-Group-12---Linak1\\js\\cleaning.js||{14D17961-FE51-464D-9111-C4AF11D7D99A}",
-      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:js\\cleaning.js||{14D17961-FE51-464D-9111-C4AF11D7D99A}"
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\petre\\source\\repos\\SDU-Group-12---Linak1\\app\\Models\\CleaningSetting.php||{3B902123-F8A7-4915-9F01-361F908088D0}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:app\\Models\\CleaningSetting.php||{3B902123-F8A7-4915-9F01-361F908088D0}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\petre\\source\\repos\\SDU-Group-12---Linak1\\js\\dashboard.js||{14D17961-FE51-464D-9111-C4AF11D7D99A}",
-      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:js\\dashboard.js||{14D17961-FE51-464D-9111-C4AF11D7D99A}"
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\petre\\source\\repos\\SDU-Group-12---Linak1\\resources\\css\\app.css||{A5401142-F49D-43DB-90B1-F57BA349E55C}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:resources\\css\\app.css||{A5401142-F49D-43DB-90B1-F57BA349E55C}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\petre\\source\\repos\\SDU-Group-12---Linak1\\css\\main.css||{A5401142-F49D-43DB-90B1-F57BA349E55C}",
-      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:css\\main.css||{A5401142-F49D-43DB-90B1-F57BA349E55C}"
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\petre\\source\\repos\\SDU-Group-12---Linak1\\resources\\views\\layouts\\app.blade.php||{3B902123-F8A7-4915-9F01-361F908088D0}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:resources\\views\\layouts\\app.blade.php||{3B902123-F8A7-4915-9F01-361F908088D0}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\petre\\source\\repos\\SDU-Group-12---Linak1\\resources\\views\\admin\\cleaning.blade.php||{3B902123-F8A7-4915-9F01-361F908088D0}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:resources\\views\\admin\\cleaning.blade.php||{3B902123-F8A7-4915-9F01-361F908088D0}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\petre\\source\\repos\\SDU-Group-12---Linak1\\resources\\views\\my-desk.blade.php||{3B902123-F8A7-4915-9F01-361F908088D0}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:resources\\views\\my-desk.blade.php||{3B902123-F8A7-4915-9F01-361F908088D0}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\petre\\source\\repos\\SDU-Group-12---Linak1\\tests\\Feature\\CleaningTest.php||{3B902123-F8A7-4915-9F01-361F908088D0}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:tests\\Feature\\CleaningTest.php||{3B902123-F8A7-4915-9F01-361F908088D0}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\petre\\source\\repos\\SDU-Group-12---Linak1\\tests\\Feature\\DeskControlTest.php||{3B902123-F8A7-4915-9F01-361F908088D0}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:tests\\Feature\\DeskControlTest.php||{3B902123-F8A7-4915-9F01-361F908088D0}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\petre\\source\\repos\\SDU-Group-12---Linak1\\tests\\Feature\\PresetTest.php||{3B902123-F8A7-4915-9F01-361F908088D0}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:tests\\Feature\\PresetTest.php||{3B902123-F8A7-4915-9F01-361F908088D0}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\petre\\source\\repos\\SDU-Group-12---Linak1\\database\\migrations\\2026_11_24_000000_remove_assigned_user_id_from_desks_table.php||{3B902123-F8A7-4915-9F01-361F908088D0}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:database\\migrations\\2026_11_24_000000_remove_assigned_user_id_from_desks_table.php||{3B902123-F8A7-4915-9F01-361F908088D0}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\petre\\source\\repos\\SDU-Group-12---Linak1\\database\\migrations\\2026_11_23_204821_add_assigned_user_id_to_desks_table.php||{3B902123-F8A7-4915-9F01-361F908088D0}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:database\\migrations\\2026_11_23_204821_add_assigned_user_id_to_desks_table.php||{3B902123-F8A7-4915-9F01-361F908088D0}"
     }
   ],
   "DocumentGroupContainers": [
@@ -42,7 +66,7 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 10,
+          "SelectedChildIndex": 3,
           "Children": [
             {
               "$type": "Bookmark",
@@ -50,118 +74,209 @@
             },
             {
               "$type": "Bookmark",
-              "Name": "ST:0:0:{40ea2e6b-2121-4bb8-a43e-c83c04b51041}"
+              "Name": "ST:0:0:{aa2115a1-9712-457b-9047-dbb71ca2cdd2}"
             },
             {
               "$type": "Bookmark",
-              "Name": "ST:0:0:{aa2115a1-9712-457b-9047-dbb71ca2cdd2}"
+              "Name": "ST:0:0:{40ea2e6b-2121-4bb8-a43e-c83c04b51041}"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "plan-implement-login-and-role-access.md [Preview]",
+              "DocumentMoniker": "C:\\Users\\petre\\.copilot\\plans\\plan-implement-login-and-role-access.md",
+              "RelativeDocumentMoniker": "..\\..\\..\\.copilot\\plans\\plan-implement-login-and-role-access.md",
+              "ToolTip": "C:\\Users\\petre\\.copilot\\plans\\plan-implement-login-and-role-access.md [Preview]",
+              "RelativeToolTip": "..\\..\\..\\.copilot\\plans\\plan-implement-login-and-role-access.md [Preview]",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001818|",
+              "WhenOpened": "2026-12-01T12:18:13.858Z",
+              "EditorCaption": " [Preview]"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "plan-recheck-laravel-website-before-feature-work.md [Preview]",
+              "DocumentMoniker": "C:\\Users\\petre\\.copilot\\plans\\plan-recheck-laravel-website-before-feature-work.md",
+              "RelativeDocumentMoniker": "..\\..\\..\\.copilot\\plans\\plan-recheck-laravel-website-before-feature-work.md",
+              "ToolTip": "C:\\Users\\petre\\.copilot\\plans\\plan-recheck-laravel-website-before-feature-work.md [Preview]",
+              "RelativeToolTip": "..\\..\\..\\.copilot\\plans\\plan-recheck-laravel-website-before-feature-work.md [Preview]",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001818|",
+              "WhenOpened": "2026-12-01T12:18:13.747Z",
+              "EditorCaption": " [Preview]"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "plan-split-frontend-javascript-into-modules.md [Preview]",
+              "DocumentMoniker": "C:\\Users\\petre\\.copilot\\plans\\plan-split-frontend-javascript-into-modules.md",
+              "RelativeDocumentMoniker": "..\\..\\..\\.copilot\\plans\\plan-split-frontend-javascript-into-modules.md",
+              "ToolTip": "C:\\Users\\petre\\.copilot\\plans\\plan-split-frontend-javascript-into-modules.md [Preview]",
+              "RelativeToolTip": "..\\..\\..\\.copilot\\plans\\plan-split-frontend-javascript-into-modules.md [Preview]",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001818|",
+              "WhenOpened": "2026-12-01T12:18:13.565Z",
+              "EditorCaption": " [Preview]"
             },
             {
               "$type": "Bookmark",
               "Name": "ST:0:0:{1c64b9c2-e352-428e-a56d-0ace190b99a6}"
             },
             {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{1c4feeaa-4718-4aa9-859d-94ce25d182ba}"
+            },
+            {
               "$type": "Document",
               "DocumentIndex": 3,
-              "Title": "app.js",
-              "DocumentMoniker": "C:\\Users\\petre\\source\\repos\\SDU-Group-12---Linak1\\js\\app.js",
-              "RelativeDocumentMoniker": "js\\app.js",
-              "ToolTip": "C:\\Users\\petre\\source\\repos\\SDU-Group-12---Linak1\\js\\app.js",
-              "RelativeToolTip": "js\\app.js",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAUAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001646|",
-              "WhenOpened": "2026-11-08T14:51:28.88Z",
-              "EditorCaption": ""
+              "Title": "plan-organize-frontend-files.md [Preview]",
+              "DocumentMoniker": "C:\\Users\\petre\\.copilot\\plans\\plan-organize-frontend-files.md",
+              "RelativeDocumentMoniker": "..\\..\\..\\.copilot\\plans\\plan-organize-frontend-files.md",
+              "ToolTip": "C:\\Users\\petre\\.copilot\\plans\\plan-organize-frontend-files.md [Preview]",
+              "RelativeToolTip": "..\\..\\..\\.copilot\\plans\\plan-organize-frontend-files.md [Preview]",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001818|",
+              "WhenOpened": "2026-12-01T12:18:13.278Z",
+              "EditorCaption": " [Preview]"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 4,
-              "Title": "desks.js",
-              "DocumentMoniker": "C:\\Users\\petre\\source\\repos\\SDU-Group-12---Linak1\\js\\desks.js",
-              "RelativeDocumentMoniker": "js\\desks.js",
-              "ToolTip": "C:\\Users\\petre\\source\\repos\\SDU-Group-12---Linak1\\js\\desks.js",
-              "RelativeToolTip": "js\\desks.js",
-              "ViewState": "AgIAAEQAAAAAAAAAAAAAwGIAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001646|",
-              "WhenOpened": "2026-11-08T14:51:13.666Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 2,
-              "Title": "employees.js",
-              "DocumentMoniker": "C:\\Users\\petre\\source\\repos\\SDU-Group-12---Linak1\\js\\employees.js",
-              "RelativeDocumentMoniker": "js\\employees.js",
-              "ToolTip": "C:\\Users\\petre\\source\\repos\\SDU-Group-12---Linak1\\js\\employees.js",
-              "RelativeToolTip": "js\\employees.js",
-              "ViewState": "AgIAAC0AAAAAAAAAAAAAAEIAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001646|",
-              "WhenOpened": "2026-11-08T14:51:13.612Z",
+              "DocumentIndex": 8,
+              "Title": "cleaning.blade.php",
+              "DocumentMoniker": "C:\\Users\\petre\\source\\repos\\SDU-Group-12---Linak1\\resources\\views\\admin\\cleaning.blade.php",
+              "RelativeDocumentMoniker": "resources\\views\\admin\\cleaning.blade.php",
+              "ToolTip": "C:\\Users\\petre\\source\\repos\\SDU-Group-12---Linak1\\resources\\views\\admin\\cleaning.blade.php",
+              "RelativeToolTip": "resources\\views\\admin\\cleaning.blade.php",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.002338|",
+              "WhenOpened": "2026-11-23T21:50:37.203Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
               "DocumentIndex": 5,
-              "Title": "cleaning.js",
-              "DocumentMoniker": "C:\\Users\\petre\\source\\repos\\SDU-Group-12---Linak1\\js\\cleaning.js",
-              "RelativeDocumentMoniker": "js\\cleaning.js",
-              "ToolTip": "C:\\Users\\petre\\source\\repos\\SDU-Group-12---Linak1\\js\\cleaning.js",
-              "RelativeToolTip": "js\\cleaning.js",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001646|",
-              "WhenOpened": "2026-11-08T14:51:13.564Z",
+              "Title": "CleaningSetting.php",
+              "DocumentMoniker": "C:\\Users\\petre\\source\\repos\\SDU-Group-12---Linak1\\app\\Models\\CleaningSetting.php",
+              "RelativeDocumentMoniker": "app\\Models\\CleaningSetting.php",
+              "ToolTip": "C:\\Users\\petre\\source\\repos\\SDU-Group-12---Linak1\\app\\Models\\CleaningSetting.php",
+              "RelativeToolTip": "app\\Models\\CleaningSetting.php",
+              "ViewState": "AgIAAAoAAAAAAAAAAIAwwBUAAAAmAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.002338|",
+              "WhenOpened": "2026-11-23T22:07:21.579Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 6,
-              "Title": "dashboard.js",
-              "DocumentMoniker": "C:\\Users\\petre\\source\\repos\\SDU-Group-12---Linak1\\js\\dashboard.js",
-              "RelativeDocumentMoniker": "js\\dashboard.js",
-              "ToolTip": "C:\\Users\\petre\\source\\repos\\SDU-Group-12---Linak1\\js\\dashboard.js",
-              "RelativeToolTip": "js\\dashboard.js",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAACUAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001646|",
-              "WhenOpened": "2026-11-08T14:51:13.414Z",
+              "DocumentIndex": 4,
+              "Title": "employees.blade.php",
+              "DocumentMoniker": "C:\\Users\\petre\\source\\repos\\SDU-Group-12---Linak1\\resources\\views\\admin\\employees.blade.php",
+              "RelativeDocumentMoniker": "resources\\views\\admin\\employees.blade.php",
+              "ToolTip": "C:\\Users\\petre\\source\\repos\\SDU-Group-12---Linak1\\resources\\views\\admin\\employees.blade.php",
+              "RelativeToolTip": "resources\\views\\admin\\employees.blade.php",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAA0AAABLAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.002338|",
+              "WhenOpened": "2026-11-23T21:50:32.452Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 1,
-              "Title": "login.js",
-              "DocumentMoniker": "C:\\Users\\petre\\source\\repos\\SDU-Group-12---Linak1\\js\\login.js",
-              "RelativeDocumentMoniker": "js\\login.js",
-              "ToolTip": "C:\\Users\\petre\\source\\repos\\SDU-Group-12---Linak1\\js\\login.js",
-              "RelativeToolTip": "js\\login.js",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAB4AAAADAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001646|",
-              "WhenOpened": "2026-11-07T23:38:49.835Z",
+              "DocumentIndex": 10,
+              "Title": "CleaningTest.php",
+              "DocumentMoniker": "C:\\Users\\petre\\source\\repos\\SDU-Group-12---Linak1\\tests\\Feature\\CleaningTest.php",
+              "RelativeDocumentMoniker": "tests\\Feature\\CleaningTest.php",
+              "ToolTip": "C:\\Users\\petre\\source\\repos\\SDU-Group-12---Linak1\\tests\\Feature\\CleaningTest.php",
+              "RelativeToolTip": "tests\\Feature\\CleaningTest.php",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAFYAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.002338|",
+              "WhenOpened": "2026-11-23T21:49:49.252Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 0,
-              "Title": "index.html",
-              "DocumentMoniker": "C:\\Users\\petre\\source\\repos\\SDU-Group-12---Linak1\\index.html",
-              "RelativeDocumentMoniker": "index.html",
-              "ToolTip": "C:\\Users\\petre\\source\\repos\\SDU-Group-12---Linak1\\index.html",
-              "RelativeToolTip": "index.html",
-              "ViewState": "AgIAAKEBAAAAAAAAAAAqwOMAAAAxAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001512|",
-              "WhenOpened": "2026-11-07T23:37:32.408Z",
+              "DocumentIndex": 11,
+              "Title": "DeskControlTest.php",
+              "DocumentMoniker": "C:\\Users\\petre\\source\\repos\\SDU-Group-12---Linak1\\tests\\Feature\\DeskControlTest.php",
+              "RelativeDocumentMoniker": "tests\\Feature\\DeskControlTest.php",
+              "ToolTip": "C:\\Users\\petre\\source\\repos\\SDU-Group-12---Linak1\\tests\\Feature\\DeskControlTest.php",
+              "RelativeToolTip": "tests\\Feature\\DeskControlTest.php",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAFcAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.002338|",
+              "WhenOpened": "2026-11-23T21:49:12.514Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 9,
+              "Title": "my-desk.blade.php",
+              "DocumentMoniker": "C:\\Users\\petre\\source\\repos\\SDU-Group-12---Linak1\\resources\\views\\my-desk.blade.php",
+              "RelativeDocumentMoniker": "resources\\views\\my-desk.blade.php",
+              "ToolTip": "C:\\Users\\petre\\source\\repos\\SDU-Group-12---Linak1\\resources\\views\\my-desk.blade.php",
+              "RelativeToolTip": "resources\\views\\my-desk.blade.php",
+              "ViewState": "AgIAAEQAAAAAAAAAAIAwwEkAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.002338|",
+              "WhenOpened": "2026-11-23T21:19:58.709Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
               "DocumentIndex": 7,
-              "Title": "main.css",
-              "DocumentMoniker": "C:\\Users\\petre\\source\\repos\\SDU-Group-12---Linak1\\css\\main.css",
-              "RelativeDocumentMoniker": "css\\main.css",
-              "ToolTip": "C:\\Users\\petre\\source\\repos\\SDU-Group-12---Linak1\\css\\main.css",
-              "RelativeToolTip": "css\\main.css",
-              "ViewState": "AgIAALQBAAAAAAAAAAAAANoBAAAAAAAAAAAAAA==",
+              "Title": "app.blade.php",
+              "DocumentMoniker": "C:\\Users\\petre\\source\\repos\\SDU-Group-12---Linak1\\resources\\views\\layouts\\app.blade.php",
+              "RelativeDocumentMoniker": "resources\\views\\layouts\\app.blade.php",
+              "ToolTip": "C:\\Users\\petre\\source\\repos\\SDU-Group-12---Linak1\\resources\\views\\layouts\\app.blade.php",
+              "RelativeToolTip": "resources\\views\\layouts\\app.blade.php",
+              "ViewState": "AgIAAAYAAAAAAAAAAIAwwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.002338|",
+              "WhenOpened": "2026-11-23T21:50:42.469Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
+              "Title": "app.css",
+              "DocumentMoniker": "C:\\Users\\petre\\source\\repos\\SDU-Group-12---Linak1\\resources\\css\\app.css",
+              "RelativeDocumentMoniker": "resources\\css\\app.css",
+              "ToolTip": "C:\\Users\\petre\\source\\repos\\SDU-Group-12---Linak1\\resources\\css\\app.css",
+              "RelativeToolTip": "resources\\css\\app.css",
+              "ViewState": "AgIAAAUAAAAAAAAAAAAwwAAAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003000|",
-              "WhenOpened": "2026-11-07T23:32:22.251Z",
+              "WhenOpened": "2026-11-23T21:51:37.501Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 12,
+              "Title": "PresetTest.php",
+              "DocumentMoniker": "C:\\Users\\petre\\source\\repos\\SDU-Group-12---Linak1\\tests\\Feature\\PresetTest.php",
+              "RelativeDocumentMoniker": "tests\\Feature\\PresetTest.php",
+              "ToolTip": "C:\\Users\\petre\\source\\repos\\SDU-Group-12---Linak1\\tests\\Feature\\PresetTest.php",
+              "RelativeToolTip": "tests\\Feature\\PresetTest.php",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAEYAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.002338|",
+              "WhenOpened": "2026-11-23T21:48:37.707Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 13,
+              "Title": "2026_11_24_000000_remove_assigned_user_id_from_desks_table.php",
+              "DocumentMoniker": "C:\\Users\\petre\\source\\repos\\SDU-Group-12---Linak1\\database\\migrations\\2026_11_24_000000_remove_assigned_user_id_from_desks_table.php",
+              "RelativeDocumentMoniker": "database\\migrations\\2026_11_24_000000_remove_assigned_user_id_from_desks_table.php",
+              "ToolTip": "C:\\Users\\petre\\source\\repos\\SDU-Group-12---Linak1\\database\\migrations\\2026_11_24_000000_remove_assigned_user_id_from_desks_table.php",
+              "RelativeToolTip": "database\\migrations\\2026_11_24_000000_remove_assigned_user_id_from_desks_table.php",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAB0AAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.002338|",
+              "WhenOpened": "2026-11-23T21:24:03.925Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 14,
+              "Title": "2026_11_23_204821_add_assigned_user_id_to_desks_table.php",
+              "DocumentMoniker": "C:\\Users\\petre\\source\\repos\\SDU-Group-12---Linak1\\database\\migrations\\2026_11_23_204821_add_assigned_user_id_to_desks_table.php",
+              "RelativeDocumentMoniker": "database\\migrations\\2026_11_23_204821_add_assigned_user_id_to_desks_table.php",
+              "ToolTip": "C:\\Users\\petre\\source\\repos\\SDU-Group-12---Linak1\\database\\migrations\\2026_11_23_204821_add_assigned_user_id_to_desks_table.php",
+              "RelativeToolTip": "database\\migrations\\2026_11_23_204821_add_assigned_user_id_to_desks_table.php",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAB0AAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.002338|",
+              "WhenOpened": "2026-11-23T20:51:20.299Z",
               "EditorCaption": ""
             }
           ]
