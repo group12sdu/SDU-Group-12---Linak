@@ -2,15 +2,12 @@
   "ExpandedNodes": [
     "",
     "\\app",
-    "\\app\\Http",
     "\\app\\Http\\Controllers",
-    "\\app\\Models",
-    "\\resources",
+    "\\backend",
     "\\resources\\views",
-    "\\tests",
     "\\tests\\Feature",
     "\\vendor"
   ],
-  "SelectedNode": "\\.gitignore",
+  "SelectedNode": "\\backend\\database_connection.py",
   "PreviewInSolutionExplorer": false
 }

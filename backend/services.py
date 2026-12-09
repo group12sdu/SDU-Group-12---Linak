@@ -20,8 +20,11 @@ def pair_desk(data):
     middleman_connection = connect_middleman()
     middleman_cursor = middleman_connection.cursor()
 
-    # I delete old link first so if smoeone pairs twice with same session it doesnt crash
-    middleman_cursor.execute("DELETE FROM anonymous_links WHERE session_hash = %s", (data.session_secret,))
+    # Replace any previous pairing for this session or desk.
+    middleman_cursor.execute(
+        "DELETE FROM anonymous_links WHERE session_hash = %s OR desk_token = %s",
+        (data.session_secret, desk_token),
+    )
     middleman_cursor.execute(
         "INSERT INTO anonymous_links (session_hash, desk_token, expires_at) VALUES (%s, %s, NOW() + INTERVAL '8 hours')",
         (data.session_secret, desk_token)

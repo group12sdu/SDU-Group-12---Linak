@@ -43,6 +43,6 @@
         @yield('content')
     </main>
 
-    <footer>Desk Manager demo</footer>
+    <footer>Desk Manager Demo</footer>
 </body>
 </html>

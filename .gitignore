@@ -36,3 +36,5 @@ Report/main.lof
 Report/main.lot
 Report/main.toc
 .vscode/settings.json
+backend/.env
+backend/__pycache__/

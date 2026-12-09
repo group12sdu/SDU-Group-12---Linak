@@ -5,6 +5,7 @@ use App\Models\Desk;
 use App\Models\User;
 use App\Services\CleaningService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 
 uses(RefreshDatabase::class);
 
@@ -35,6 +36,8 @@ function makeSharedDesk(): Desk
 test('an employee can move a shared desk to a saved preset', function () {
     $user = makeDeskControlUser();
     $desk = makeSharedDesk();
+    $desk->update(['backend_session_secret' => 'test-secret']);
+    Http::fake(['*' => Http::response(['success' => true], 200)]);
 
     $this->actingAs($user)
         ->from('/my-desk')
@@ -43,6 +46,41 @@ test('an employee can move a shared desk to a saved preset', function () {
 
     expect($desk->fresh()->height)->toBe(115)
         ->and($desk->fresh()->mode)->toBe('Standing');
+
+    Http::assertSent(fn ($request) => $request->url() === 'http://127.0.0.1:8001/api/desks/move'
+        && $request['session_secret'] === 'test-secret'
+        && $request['target_height_cm'] === 115);
+});
+
+test('an employee can pair a shared desk through the backend', function () {
+    $user = makeDeskControlUser();
+    $desk = makeSharedDesk();
+    Http::fake(['*' => Http::response(['pairing_code' => '4821'], 201)]);
+
+    $this->actingAs($user)
+        ->from('/my-desk')
+        ->post("/desks/{$desk->id}/pair", ['pairing_code' => '4821'])
+        ->assertRedirect('/my-desk')
+        ->assertSessionHas('toast.0', 'success');
+
+    expect($desk->fresh()->backend_session_secret)->not->toBeNull()
+        ->and($desk->fresh()->backend_paired_at)->not->toBeNull();
+});
+
+test('desk state is not changed when the backend rejects movement', function () {
+    $user = makeDeskControlUser();
+    $desk = makeSharedDesk();
+    $desk->update(['backend_session_secret' => 'test-secret']);
+    Http::fake(['*' => Http::response(['error' => 'not paired'], 404)]);
+
+    $this->actingAs($user)
+        ->from('/my-desk')
+        ->post("/desks/{$desk->id}/move", ['kind' => 'standing'])
+        ->assertRedirect('/my-desk')
+        ->assertSessionHas('toast.0', 'error');
+
+    expect($desk->fresh()->height)->toBe(72)
+        ->and($desk->fresh()->mode)->toBe('Sitting');
 });
 
 test('desk movement is rejected when the requested preset is missing', function () {

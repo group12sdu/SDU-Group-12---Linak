@@ -86,7 +86,7 @@
                 <table class="shared-desk-table">
                     <thead>
                         <tr>
-                            <th>Desk</th><th>Location</th><th>Height</th><th>Move to</th>
+                            <th>Desk</th><th>Location</th><th>Height</th><th>Pair</th><th>Move to</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -104,6 +104,18 @@
                                     <span @class(['desk-mode', 'is-standing' => $desk->mode === 'Standing', 'is-cleaning' => $desk->mode === 'Cleaning'])>{{ $desk->mode }}</span>
                                 </td>
                                 <td>
+                                    @if ($desk->backend_paired_at)
+                                        <span class="desk-mode is-standing">Paired</span>
+                                    @else
+                                        <form method="POST" action="{{ route('desks.pair', $desk) }}" class="actions pairing-form">
+                                            @csrf
+                                            <label class="sr-only" for="pairing-code-{{ $desk->id }}">Pairing code for {{ $desk->code }}</label>
+                                            <input type="text" inputmode="numeric" pattern="[0-9]*" id="pairing-code-{{ $desk->id }}" name="pairing_code" class="pairing-code-input" placeholder="Pairing code" autocomplete="off" required />
+                                            <button type="submit">Pair</button>
+                                        </form>
+                                    @endif
+                                </td>
+                                <td>
                                     @foreach (\App\Models\User::KINDS as $kind)
                                         <form method="POST" action="{{ route('desks.move', $desk) }}">
                                             @csrf
@@ -118,7 +130,7 @@
                                 </td>
                             </tr>
                         @empty
-                            <tr><td colspan="4" class="empty-state">No desks yet.</td></tr>
+                            <tr><td colspan="5" class="empty-state">No desks yet.</td></tr>
                         @endforelse
                     </tbody>
                 </table>
