@@ -38,3 +38,14 @@ Report/main.toc
 .vscode/settings.json
 backend/.env
 backend/__pycache__/
+backend/.venv/
+
+# Laravel / Node / local DB
+/vendor/
+/node_modules/
+/public/hot
+/public/build/
+/storage/*.key
+.env
+database/database.sqlite
+website/
