@@ -1,3 +1,5 @@
+# THIS FILE WAS PARTIALLY AI GENERATED to help with cleaning up changes in git, as mentioned in the GenAI report
+
 # OS & Editor files
 .DS_Store
 **/.DS_Store
@@ -125,7 +127,8 @@ backend/.venv/
 /node_modules/
 /public/hot
 /public/build/
-/storage/*.key
+/bootstrap/cache/
+/storage/
 .env
 database/database.sqlite
 website/

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\DeskBackendClient;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -23,6 +24,18 @@ class EmployeeController extends Controller
         $data = $this->validated($request, passwordRequired: true);
         $user = User::create($data);
 
+        try {
+            $client = new DeskBackendClient();
+            $client->syncUser([
+                'username' => $user->username,
+                'name' => $user->name,
+                'password' => $data['password'],
+                'sit_height_cm' => $user->sitting_height,
+                'stand_height_cm' => $user->standing_height,
+            ]);
+        } catch (\Exception $e) {
+        }
+
         return redirect()->route('admin.employees.index')
             ->with('toast', ['success', "Employee {$user->name} added."]);
     }
@@ -30,6 +43,8 @@ class EmployeeController extends Controller
     public function update(Request $request, User $employee): RedirectResponse
     {
         $data = $this->validated($request, passwordRequired: false, ignore: $employee);
+        $previousUsername = $employee->username;
+        $plainPassword = $data['password'] ?? null;
 
         if (empty($data['password'])) {
             unset($data['password']); // keep the old one
@@ -40,6 +55,19 @@ class EmployeeController extends Controller
         }
 
         $employee->update($data);
+
+        try {
+            $client = new DeskBackendClient();
+            $client->syncUser([
+                'username' => $employee->username,
+                'name' => $employee->name,
+                'password' => $plainPassword,
+                'sit_height_cm' => $employee->sitting_height,
+                'stand_height_cm' => $employee->standing_height,
+                'previous_username' => $previousUsername,
+            ]);
+        } catch (\Exception $e) {
+        }
 
         return redirect()->route('admin.employees.index')
             ->with('toast', ['success', "Employee {$employee->name} updated."]);
@@ -52,7 +80,14 @@ class EmployeeController extends Controller
         }
 
         $name = $employee->name;
+        $username = $employee->username;
         $employee->delete();
+
+        try {
+            $client = new DeskBackendClient();
+            $client->deleteUser($username);
+        } catch (\Exception $e) {
+        }
 
         return back()->with('toast', ['warning', "Employee {$name} deleted."]);
     }

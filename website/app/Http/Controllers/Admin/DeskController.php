@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Desk;
 use App\Models\User;
 use App\Services\CleaningService;
+use App\Services\DeskBackendClient;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -44,6 +45,12 @@ class DeskController extends Controller
 
         $desk = Desk::create($data + ['height' => 72, 'mode' => 'Sitting']);
 
+        try {
+            $client = new DeskBackendClient();
+            $client->syncDesk($desk->room, $desk->desk_number, $desk->building, $desk->floor);
+        } catch (\Exception $e) {
+        }
+
         return back()->with('toast',['success', "Desk {$desk->code} added."]);
     }
 
@@ -75,7 +82,14 @@ class DeskController extends Controller
     public function destroy(Desk $desk): RedirectResponse
     {
         $code = $desk->code;
+        $pairingCode = ((int) $desk->room * 100) + (int) $desk->desk_number;
         $desk->delete();
+
+        try {
+            $client = new DeskBackendClient();
+            $client->deleteDesk($pairingCode);
+        } catch (\Exception $e) {
+        }
 
         return back()->with('toast', ['warning', "Desk {$code} removed."]);
     }

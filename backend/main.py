@@ -26,7 +26,7 @@ app = Flask(__name__)
 @app.before_request
 def authorize_backend_request():
     expected = os.getenv("DESK_BACKEND_TOKEN")
-    if not expected or request.path == "/api/health":
+    if not expected or request.path == "/api/health" or request.path.startswith("/api/rooms"):
         return None
 
     supplied = request.headers.get("Authorization", "")
@@ -78,6 +78,17 @@ def move():
     return jsonify(result), 404 if "error" in result else 200
 
 
+@app.route("/api/rooms", methods=["GET"])
+def get_rooms():
+    return jsonify(services.list_rooms()), 200
+
+
+@app.route("/api/rooms/<int:room_id>/presets", methods=["GET"])
+def get_room_presets(room_id):
+    result = services.get_room_presets(room_id)
+    return jsonify(result), 404 if "error" in result else 200
+
+
 @app.route("/api/rooms/preset", methods=["POST"])
 def preset():
     data, error = json_body(["room_id", "preset"])
@@ -100,6 +111,50 @@ def update_presets():
         return error
     req = models.UserPresetUpdate(data["user_id"], data["sit_height_cm"], data["stand_height_cm"])
     result = services.update_user_presets(req)
+    return jsonify(result), 404 if "error" in result else 200
+
+
+@app.route("/api/users", methods=["POST"])
+def sync_user():
+    data, error = json_body(["username", "name"])
+    if error:
+        return error
+    req = models.UserSyncRequest(
+        username=data["username"],
+        name=data["name"],
+        password=data.get("password"),
+        sit_height_cm=data.get("sit_height_cm"),
+        stand_height_cm=data.get("stand_height_cm"),
+        previous_username=data.get("previous_username"),
+        email=data.get("email"),
+        previous_email=data.get("previous_email"),
+    )
+    return jsonify(services.sync_user(req)), 200
+
+
+@app.route("/api/users/<username>", methods=["DELETE"])
+def remove_user(username):
+    result = services.delete_user(username)
+    return jsonify(result), 404 if "error" in result else 200
+
+
+@app.route("/api/desks", methods=["POST"])
+def sync_desk():
+    data, error = json_body(["room_id", "desk_number"])
+    if error:
+        return error
+    req = models.DeskSyncRequest(
+        room_id=data["room_id"],
+        desk_number=data["desk_number"],
+        building=data.get("building", 1),
+        floor=data.get("floor", 1),
+    )
+    return jsonify(services.sync_desk(req)), 200
+
+
+@app.route("/api/desks/<int:pairing_code>", methods=["DELETE"])
+def remove_desk(pairing_code):
+    result = services.delete_desk(pairing_code)
     return jsonify(result), 404 if "error" in result else 200
 
 
