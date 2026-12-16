@@ -27,6 +27,6 @@ class CleaningSetting extends Model
 
     public function targetHeight(): int
     {
-        return $this->use_max ? User::MAX_HEIGHT : $this->height;
+        return $this->use_max ? User::MAX_HEIGHT : (int) ($this->height ?? User::MAX_HEIGHT);
     }
 }

@@ -24,9 +24,9 @@ class MyDeskController extends Controller
         ]);
     }
 
-    public function updatePreset(Request $request, string $kind): RedriectResponse
+    public function updatePreset(Request $request, string $kind): RedirectResponse
     {
-        aborr_unless(in_array($kind, User::KINDS, true), 404);
+        abort_unless(in_array($kind, User::KINDS, true), 404);
         $user = $request->user();
 
         $data = $request->validate([
@@ -56,7 +56,7 @@ class MyDeskController extends Controller
 
         $request->user()->update([$kind.'_height' => null]);
 
-        return back()->with('toast', ['info', ucfirst($kind)." preste deleted."]);
+        return back()->with('toast', ['info', ucfirst($kind)." preset deleted."]);
     }
 
     public function moveDesk(Request $request, Desk $desk): RedirectResponse
