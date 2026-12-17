@@ -668,6 +668,7 @@ class ComposerStaticInitd4b14c3eb139c72cec2515e532b4aee3
         'App\\Models\\User' => __DIR__ . '/../..' . '/app/Models/User.php',
         'App\\Providers\\AppServiceProvider' => __DIR__ . '/../..' . '/app/Providers/AppServiceProvider.php',
         'App\\Services\\CleaningService' => __DIR__ . '/../..' . '/app/Services/CleaningService.php',
+        'App\\Services\\DeskBackendClient' => __DIR__ . '/../..' . '/app/Services/DeskBackendClient.php',
         'Attribute' => __DIR__ . '/..' . '/symfony/polyfill-php80/Resources/stubs/Attribute.php',
         'Brick\\Math\\BigDecimal' => __DIR__ . '/..' . '/brick/math/src/BigDecimal.php',
         'Brick\\Math\\BigInteger' => __DIR__ . '/..' . '/brick/math/src/BigInteger.php',

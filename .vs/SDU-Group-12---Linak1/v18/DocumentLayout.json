@@ -3,8 +3,16 @@
   "WorkspaceRootPath": "C:\\Users\\petre\\source\\repos\\SDU-Group-12---Linak1\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\petre\\source\\repos\\SDU-Group-12---Linak1\\resources\\css\\app.css||{A5401142-F49D-43DB-90B1-F57BA349E55C}",
-      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:resources\\css\\app.css||{A5401142-F49D-43DB-90B1-F57BA349E55C}"
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\petre\\source\\repos\\SDU-Group-12---Linak1\\Report\\main.tex||{8B382828-6202-11D1-8870-0000F87579D2}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:Report\\main.tex||{8B382828-6202-11D1-8870-0000F87579D2}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\petre\\source\\repos\\SDU-Group-12---Linak1\\Report\\Chapters\\Design.tex||{8B382828-6202-11D1-8870-0000F87579D2}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:Report\\Chapters\\Design.tex||{8B382828-6202-11D1-8870-0000F87579D2}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\petre\\source\\repos\\SDU-Group-12---Linak1\\Report\\Chapters\\Validation.tex||{8B382828-6202-11D1-8870-0000F87579D2}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:Report\\Chapters\\Validation.tex||{8B382828-6202-11D1-8870-0000F87579D2}"
     }
   ],
   "DocumentGroupContainers": [
@@ -14,7 +22,7 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 5,
+          "SelectedChildIndex": 4,
           "Children": [
             {
               "$type": "Bookmark",
@@ -30,23 +38,49 @@
             },
             {
               "$type": "Bookmark",
-              "Name": "ST:0:0:{40ea2e6b-2121-4bb8-a43e-c83c04b51041}"
-            },
-            {
-              "$type": "Bookmark",
               "Name": "ST:0:0:{1c64b9c2-e352-428e-a56d-0ace190b99a6}"
             },
             {
               "$type": "Document",
               "DocumentIndex": 0,
-              "Title": "app.css",
-              "DocumentMoniker": "C:\\Users\\petre\\source\\repos\\SDU-Group-12---Linak1\\resources\\css\\app.css",
-              "RelativeDocumentMoniker": "resources\\css\\app.css",
-              "ToolTip": "C:\\Users\\petre\\source\\repos\\SDU-Group-12---Linak1\\resources\\css\\app.css",
-              "RelativeToolTip": "resources\\css\\app.css",
-              "ViewState": "AgIAAAwDAAAAAAAAAIAwwAAAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003000|",
-              "WhenOpened": "2026-12-09T15:34:21.218Z",
+              "Title": "main.tex",
+              "DocumentMoniker": "C:\\Users\\petre\\source\\repos\\SDU-Group-12---Linak1\\Report\\main.tex",
+              "RelativeDocumentMoniker": "Report\\main.tex",
+              "ToolTip": "C:\\Users\\petre\\source\\repos\\SDU-Group-12---Linak1\\Report\\main.tex",
+              "RelativeToolTip": "Report\\main.tex",
+              "ViewState": "AgIAAJMAAAAAAAAAAAAAAGkAAAAyAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001001|",
+              "WhenOpened": "2026-12-16T15:33:22.781Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{40ea2e6b-2121-4bb8-a43e-c83c04b51041}"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "Design.tex",
+              "DocumentMoniker": "C:\\Users\\petre\\source\\repos\\SDU-Group-12---Linak1\\Report\\Chapters\\Design.tex",
+              "RelativeDocumentMoniker": "Report\\Chapters\\Design.tex",
+              "ToolTip": "C:\\Users\\petre\\source\\repos\\SDU-Group-12---Linak1\\Report\\Chapters\\Design.tex",
+              "RelativeToolTip": "Report\\Chapters\\Design.tex",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001001|",
+              "WhenOpened": "2026-12-16T14:28:51.513Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "Validation.tex",
+              "DocumentMoniker": "C:\\Users\\petre\\source\\repos\\SDU-Group-12---Linak1\\Report\\Chapters\\Validation.tex",
+              "RelativeDocumentMoniker": "Report\\Chapters\\Validation.tex",
+              "ToolTip": "C:\\Users\\petre\\source\\repos\\SDU-Group-12---Linak1\\Report\\Chapters\\Validation.tex",
+              "RelativeToolTip": "Report\\Chapters\\Validation.tex",
+              "ViewState": "AgIAADMAAAAAAAAAAAAAABAAAABdAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001001|",
+              "WhenOpened": "2026-12-16T13:28:42.193Z",
               "EditorCaption": ""
             }
           ]
