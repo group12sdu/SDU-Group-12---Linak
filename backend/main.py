@@ -89,12 +89,19 @@ def get_room_presets(room_id):
     return jsonify(result), 404 if "error" in result else 200
 
 
-@app.route("/api/rooms/preset", methods=["POST"])
+@app.route("/api/rooms/preset", methods=["GET", "POST"])
 def preset():
-    data, error = json_body(["room_id", "preset"])
-    if error:
-        return error
-    req = models.RoomPresetRequest(data["room_id"], data["preset"])
+    if request.method == "GET":
+        room_id = request.args.get("room_id", type=int)
+        preset_name = request.args.get("preset")
+        if room_id is None or not preset_name:
+            return jsonify({"error": "room_id and preset are required"}), 400
+        req = models.RoomPresetRequest(room_id, preset_name)
+    else:
+        data, error = json_body(["room_id", "preset"])
+        if error:
+            return error
+        req = models.RoomPresetRequest(data["room_id"], data["preset"])
     result = services.apply_room_preset(req)
     return jsonify(result), 404 if "error" in result else 200
 
