@@ -1,8 +1,37 @@
+import os
+import json
+import urllib.request
 from database_connection import connect_main, connect_middleman
+
+SIMULATOR_URL = os.getenv("SIMULATOR_URL", "http://localhost:8000")
+SIMULATOR_API_KEY = os.getenv("SIMULATOR_API_KEY", "E9Y2LxT4g1hQZ7aD8nR3mWx5P0qK6pV7")
 
 # this is our helper function for moving desks other functions will call it later
 def send_move_to_desk(desk_id, target_height_cm):
-    return {"desk_id": desk_id, "target_height_cm": target_height_cm}
+    desks_url = f"{SIMULATOR_URL}/api/v2/{SIMULATOR_API_KEY}/desks"
+    with urllib.request.urlopen(desks_url, timeout=5) as response:
+        sim_desks = json.loads(response.read().decode("utf-8"))
+
+    if len(sim_desks) == 0:
+        return {"error": "no desks found in simulator"}
+
+    sim_desk_id = sim_desks[(desk_id - 1) % len(sim_desks)]
+
+    position_mm = int(target_height_cm * 10)
+    move_url = f"{SIMULATOR_URL}/api/v2/{SIMULATOR_API_KEY}/desks/{sim_desk_id}/state"
+    body = json.dumps({"position_mm": position_mm}).encode("utf-8")
+    req = urllib.request.Request(move_url, data=body, method="PUT")
+    req.add_header("Content-Type", "application/json")
+
+    with urllib.request.urlopen(req, timeout=5) as response:
+        response.read()
+
+    return {
+        "desk_id": desk_id,
+        "simulator_desk_id": sim_desk_id,
+        "target_height_cm": target_height_cm,
+        "position_mm": position_mm
+    }
 
 def pair_desk(data):
     main_connection = connect_main()
