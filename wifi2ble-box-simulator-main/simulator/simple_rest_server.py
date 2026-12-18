@@ -1,3 +1,4 @@
+from pathlib import Path
 import json
 import logging
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -7,8 +8,11 @@ logger = logging.getLogger(__name__)
 
 class SimpleRESTServer(BaseHTTPRequestHandler):
     VERSION = "v2"
-    API_KEYS_FILE = "config/api_keys.json"
-    API_KEYS = []
+    API_KEYS_FILE = (
+    Path(__file__).resolve().parent.parent
+    / "config"
+    / "api_keys.json"
+)
 
     def __init__(self, desk_manager: DeskManager, *args, **kwargs):
         self.desk_manager = desk_manager
