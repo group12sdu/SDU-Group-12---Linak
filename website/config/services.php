@@ -35,4 +35,9 @@ return [
         ],
     ],
 
+    'desk_backend' => [
+        'url' => env('DESK_BACKEND_URL', 'http://127.0.0.1:8001'),
+        'token' => env('DESK_BACKEND_TOKEN'),
+    ],
+
 ];

@@ -73,7 +73,7 @@
             </div>
 
             <div class="desk-status" role="status" aria-live="polite">
-                Current simulated desk height:
+                Current website desk height:
                 <strong id="current-desk-height">{{ $user->desk_height }} cm</strong>
                 <p id="desk-status-message">{{ $mode }}</p>
             </div>
@@ -83,23 +83,37 @@
             <h2>Desks</h2>
             <p>Pick a desk and move it to one of your presets.</p>
             <div class="table-wrap">
-                <table>
+                <table class="shared-desk-table">
                     <thead>
                         <tr>
-                            <th>Desk ID</th><th>Building</th><th>Floor</th><th>Room</th><th>Desk</th><th>Height</th><th>Move to</th>
+                            <th>Desk</th><th>Location</th><th>Height</th><th>Pair</th><th>Move to</th>
                         </tr>
                     </thead>
                     <tbody>
                         @forelse ($desks as $desk)
                             <tr data-desk-id="{{ $desk->code }}">
-                                <td>{{ $desk->code }}</td>
-                                <td>{{ $desk->building }}</td>
-                                <td>{{ $desk->floor }}</td>
-                                <td>{{ $desk->room }}</td>
-                                <td>{{ $desk->desk_number }}</td>
+                                <td><strong>{{ $desk->code }}</strong></td>
+                                <td class="desk-location">
+                                    Building {{ $desk->building }},
+                                    Floor {{ $desk->floor }},
+                                    Room {{ $desk->room }},
+                                    Desk {{ $desk->desk_number }}
+                                </td>
                                 <td>
                                     <span class="desk-height">{{ $desk->height }} cm</span>
                                     <span @class(['desk-mode', 'is-standing' => $desk->mode === 'Standing', 'is-cleaning' => $desk->mode === 'Cleaning'])>{{ $desk->mode }}</span>
+                                </td>
+                                <td>
+                                    @if ($desk->backend_paired_at)
+                                        <span class="desk-mode is-standing">Paired</span>
+                                    @else
+                                        <form method="POST" action="{{ route('desks.pair', $desk) }}" class="actions pairing-form">
+                                            @csrf
+                                            <label class="sr-only" for="pairing-code-{{ $desk->id }}">Pairing code for {{ $desk->code }}</label>
+                                            <input type="text" inputmode="numeric" pattern="[0-9]*" id="pairing-code-{{ $desk->id }}" name="pairing_code" class="pairing-code-input" placeholder="Pairing code" autocomplete="off" required />
+                                            <button type="submit">Pair</button>
+                                        </form>
+                                    @endif
                                 </td>
                                 <td>
                                     @foreach (\App\Models\User::KINDS as $kind)
@@ -116,7 +130,7 @@
                                 </td>
                             </tr>
                         @empty
-                            <tr><td colspan="7">No desks yet.</td></tr>
+                            <tr><td colspan="5" class="empty-state">No desks yet.</td></tr>
                         @endforelse
                     </tbody>
                 </table>
