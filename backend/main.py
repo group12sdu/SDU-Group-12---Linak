@@ -54,5 +54,10 @@ def update_presets():
     return jsonify(services.update_user_presets(req)), 200
 
 
+@app.route("/api/desks/<int:desk_id>/state", methods=["GET"])
+def get_desk_state(desk_id):
+    return jsonify(services.get_desk_state(desk_id)), 200
+
+
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=8001, debug=True)

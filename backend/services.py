@@ -9,12 +9,6 @@ SIMULATOR_API_KEY = os.getenv("SIMULATOR_API_KEY", "E9Y2LxT4g1hQZ7aD8nR3mWx5P0qK
 
 # this is our helper function for moving desks other functions will call it later
 def send_move_to_desk(desk_id, target_height_cm):
-    desks_url = f"{SIMULATOR_URL}/api/v2/{SIMULATOR_API_KEY}/desks"
-    with urllib.request.urlopen(desks_url, timeout=5) as response:
-        sim_desks = json.loads(response.read().decode("utf-8"))
-
-    if len(sim_desks) == 0:
-        return {"error": "no desks found in simulator"}
 
     sim_desk_id = str(desk_id)
 
@@ -181,3 +175,21 @@ def get_all_desks():
 
     finally:
         conn.close()
+
+
+def get_desk_state(desk_id):
+    state_url = (
+        f"{SIMULATOR_URL}/api/v2/"
+        f"{SIMULATOR_API_KEY}/desks/{desk_id}/state"
+    )
+
+    with urllib.request.urlopen(state_url, timeout=5) as response:
+        state = json.loads(response.read().decode("utf-8"))
+
+    return {
+        "desk_id": desk_id,
+        "current_height_cm": state["position_mm"] / 10,
+        "speed_mms": state["speed_mms"],
+        "status": state["status"],
+        "is_anti_collision": state["isAntiCollision"]
+    }
