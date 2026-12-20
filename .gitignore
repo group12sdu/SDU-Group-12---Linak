@@ -68,6 +68,10 @@ vcpkg_installed/
 Testing/
 .cache/
 
+# Ignore Python cache files
+__pycache__/
+*.pyc
+
 # helping data files in database that are unnecessary
 database/data/
 database/middleman_data
