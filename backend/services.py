@@ -2,6 +2,7 @@ import os
 import json
 import urllib.request
 from database_connection import connect_main, connect_middleman
+from psycopg2.extras import RealDictCursor
 
 SIMULATOR_URL = os.getenv("SIMULATOR_URL", "http://localhost:8000")
 SIMULATOR_API_KEY = os.getenv("SIMULATOR_API_KEY", "E9Y2LxT4g1hQZ7aD8nR3mWx5P0qK6pV7")
@@ -166,3 +167,17 @@ def update_user_presets(data):
     main_cursor.close()
     main_connection.close()
     return {"user_id": data.user_id}
+
+# This should GET all desks from the database
+def get_all_desks():
+    conn = connect_main()
+
+    try:
+        with conn.cursor(cursor_factory=RealDictCursor) as cursor:
+            cursor.execute("SELECT * FROM desks")
+            desks = cursor.fetchall()
+
+        return [dict(desk) for desk in desks]
+
+    finally:
+        conn.close()

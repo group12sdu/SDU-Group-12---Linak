@@ -2,6 +2,8 @@ from flask import Flask, request, jsonify
 import models
 import services
 
+
+
 app = Flask(__name__)
 
 
@@ -13,6 +15,10 @@ def handle_error(e):
 @app.route("/api/health", methods=["GET"])
 def health():
     return jsonify({"status": "ok"}), 200
+
+@app.route("/api/desks", methods=["GET"])
+def get_desks():
+    return jsonify(services.get_all_desks()), 200
 
 
 @app.route("/api/desks/pair", methods=["POST"])

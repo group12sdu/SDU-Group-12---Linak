@@ -1,5 +1,7 @@
 import os
 import psycopg2
+
+
 def connect_main():
     return psycopg2.connect(
         host=os.getenv("DB_HOST", "localhost"),
@@ -8,6 +10,7 @@ def connect_main():
         user=os.getenv("DB_USER", "group12"),
         password=os.getenv("DB_PASSWORD", "thecakegroup"),
     )
+
 
 def connect_middleman():
     return psycopg2.connect(
