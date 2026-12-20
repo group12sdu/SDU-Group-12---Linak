@@ -35,14 +35,16 @@ pico_sdk_init()
 
 # Add executable. Default name is the project name, version 0.1
 
-add_executable(HerdingModeRemote HerdingModeRemote.cpp 
-                ./Software/HerdingMode.cpp
+add_executable(HerdingModeRemote HerdingModeRemote.cpp
                 ./Software/Menu.cpp
+                ./Software/RequestInitializer.cpp
                 ./Hardware/button.cpp
                 ./Hardware/buzzer.cpp
                 ./Hardware/potentiometer.cpp
                 ./Hardware/i2c_bus.cpp
-                ./Hardware/display.cpp)
+                ./Hardware/display.cpp
+                ./Network/example_http_client_util.c
+                ./Network/wifi_module.cpp)
 
 pico_set_program_name(HerdingModeRemote "HerdingModeRemote")
 pico_set_program_version(HerdingModeRemote "0.1")
@@ -64,7 +66,20 @@ target_include_directories(HerdingModeRemote PRIVATE
 target_link_libraries(HerdingModeRemote 
         hardware_adc
         hardware_i2c
+        pico_cyw43_arch_lwip_threadsafe_background
+        pico_lwip_http
+        pico_lwip_mbedtls
+        pico_mbedtls
         )
 
 pico_add_extra_outputs(HerdingModeRemote)
 
+include(${CMAKE_CURRENT_LIST_DIR}/wifi.cmake)
+target_compile_definitions(HerdingModeRemote PRIVATE
+        WIFI_SSID="${WIFI_SSID}"
+        WIFI_PASSWORD="${WIFI_PASSWORD}"
+)
+include(${CMAKE_CURRENT_LIST_DIR}/room.cmake)
+target_compile_definitions(HerdingModeRemote PRIVATE
+        ROOM="${ROOM}"
+)
