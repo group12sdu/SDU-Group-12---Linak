@@ -16,7 +16,7 @@ def send_move_to_desk(desk_id, target_height_cm):
     if len(sim_desks) == 0:
         return {"error": "no desks found in simulator"}
 
-    sim_desk_id = sim_desks[(desk_id - 1) % len(sim_desks)]
+    sim_desk_id = str(desk_id)
 
     position_mm = int(target_height_cm * 10)
     move_url = f"{SIMULATOR_URL}/api/v2/{SIMULATOR_API_KEY}/desks/{sim_desk_id}/state"

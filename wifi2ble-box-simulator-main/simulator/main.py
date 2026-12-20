@@ -1,3 +1,5 @@
+import json
+import urllib.request
 import argparse
 import ssl
 import random
@@ -28,19 +30,38 @@ def generate_desk_name():
     return f"DESK {random.randint(1000, 9999)}"
 
 def run(server_class=HTTPServer, handler_class=SimpleRESTServer, port=8000, use_https=False, cert_file=None, key_file=None, 
-        desks=2, speed=60, no_user_simulation=False, collision_chance=3, poweroff_chance=3):
+        speed=60, no_user_simulation=False, collision_chance=3, poweroff_chance=3):
     logger.info(f"Initializing DeskManager with simulation speed: {speed}, collision chance: {collision_chance}%, poweroff chance: {poweroff_chance}%")
     desk_manager = DeskManager(speed, collision_chance / 100.0, poweroff_chance / 100.0)
 
-    logger.info("Adding default desks...")
-    desk_manager.add_desk("cd:fb:1a:53:fb:e6", "DESK 4486", "Desk-O-Matic Co.", UserType.ACTIVE)
-    desk_manager.add_desk("ee:62:5b:b8:73:1d", "DESK 6743", "Desk-O-Matic Co.", UserType.STANDING)
+    logger.info("Loading desks from backend...")
 
-    if len(desk_manager.get_desk_ids()) < desks:
-        logger.info(f"Adding {desks - len(desk_manager.get_desk_ids())} additional desks.")
-        for i in range(desks - len(desk_manager.get_desk_ids())):
-            desk_manager.add_desk(generate_desk_id(), generate_desk_name(), "Desk-O-Matic Co.", UserType.ACTIVE)
+    backend_url = "http://localhost:8001/api/desks"
 
+    try:
+        with urllib.request.urlopen(backend_url, timeout=10) as response:
+            database_desks = json.loads(response.read().decode("utf-8"))
+
+        logger.info(f"Received {len(database_desks)} desks from backend.")
+
+        for desk in database_desks:
+            desk_id = str(desk["desk_id"])
+            desk_name = f"DESK {desk_id}"
+
+            desk_manager.add_desk(
+                desk_id,
+                desk_name,
+                "Desk-O-Matic Co.",
+                UserType.ACTIVE
+            )
+
+
+        logger.info(f"Successfully added {len(database_desks)} desks to simulator.")
+
+    except Exception as e:
+        logger.error(f"Failed to load desks from backend: {e}")
+        raise
+    
     desk_manager.start_updates(no_user_simulation)
 
     def handler(*args, **kwargs):
@@ -86,7 +107,6 @@ if __name__ == "__main__":
     parser.add_argument("--https", action="store_true", help="Enable HTTPS")
     parser.add_argument("--certfile", type=str, help="Path to the SSL certificate file")
     parser.add_argument("--keyfile", type=str, help="Path to the SSL key file")
-    parser.add_argument("--desks", type=int, default=2, help="Minimum number of desks to simulate (default: 2)")
     parser.add_argument("--speed", type=int, default=60, help="Simulation speed (default: 60)")
     parser.add_argument("--log-level", type=str, default="INFO", help="Logging level (DEBUG, INFO, WARNING, ERROR, CRITICAL)")
     parser.add_argument("--no-user-simulation", action="store_true", help="Disable simulated user interactions")
@@ -103,7 +123,6 @@ logger.info(f"HTTPS: {'Enabled' if args.https else 'Disabled'}")
 if args.https:
     logger.info(f"Certificate file: {args.certfile}")
     logger.info(f"Key file: {args.keyfile}")
-logger.info(f"Number of desks: {args.desks}")
 logger.info(f"Simulation speed: {args.speed}")
 logger.info(f"Logging level: {args.log_level}")
 
@@ -111,8 +130,7 @@ run(
     port=args.port,
     use_https=args.https,
     cert_file=args.certfile,
-    key_file=args.keyfile,
-    desks=args.desks,
+    key_file=args.keyfile,   
     speed=args.speed,
     no_user_simulation=args.no_user_simulation,
     collision_chance=args.desk_collision_chance,
