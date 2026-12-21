@@ -2,18 +2,92 @@
 #include "pico/stdlib.h"
 #include <iostream>
 #include <vector>
+extern "C"{
+#include "./Network/example_http_client_util.h"
+}
 
+#include "./Network/wifi_module.h"
+namespace nw = network;
+
+#include "./Software/HerdingMode.h"
 #include "./Software/Menu.h"
+#include "./Software/RequestInitializer.h"
 namespace sw = software;
+
+#include "./Hardware/button.h"
+#include "./Hardware/button_isr.h"
+#include "./Hardware/buzzer.h"
+#include "./Hardware/display.h"
+#include "./Hardware/potentiometer.h"
+namespace hw = hardware;
+#include "./Hardware/hardware_constants.h"
+namespace hwc = hardware_constants;
+
+#ifndef WIFI_SSID
+#define WIFI_SSID "-"
+#endif
+
+#ifndef WIFI_PASSWORD
+#define WIFI_PASSWORD "-"
+#endif
+
+#ifndef ROOM
+#define ROOM "-"
+#endif
+
+namespace{
+    volatile bool pending{false};
+}
+
+void hw::button_isr(uint gpio, std::uint32_t events){
+    if (gpio != hwc::BUTTON_PIN || (events & GPIO_IRQ_EDGE_RISE) == 0u)
+    {
+        return;
+    }
+    
+    if(pending)
+    {pending = true;}
+    
+    std::cout << "button pressed";
+    return;
+}   
 
 int main()
 {
     stdio_init_all();
-    sw::Menu menu{};
-    std::vector<std::string> options{"Option 1", "Option 2", "Option 3", "Option 4", "Option 5", "Option 6", "Option 7", "Option 8", "Option 9", "Option 10", "Option 11", "Option 12", "Option 13", "Option 14", "Option 15", "Option 16"};
-    menu.SetOptions(options);
+    
+    hw::Button();
+    hw::Buzzer();
+    hw::Display();
+    hw::Potentiometer();
+    
+    EXAMPLE_HTTP_REQUEST_T cleaning_up_req{};
+    EXAMPLE_HTTP_REQUEST_T cleaning_down_req{};
+    EXAMPLE_HTTP_REQUEST_T presentation_req{};
+    
+    sw::InitializeRequest(cleaning_up_req, "cleaning_up", ROOM);
+    sw::InitializeRequest(cleaning_down_req, "cleaning_down", ROOM);
+    sw::InitializeRequest(presentation_req, "presentation", ROOM);
+    
+    std::vector<sw::HerdingMode> modes{
+        {"cleaning_up", cleaning_up_req}, 
+        {"cleaning_down", cleaning_down_req}, 
+        {"presentation", presentation_req}
+    };
+    
+    nw::WifiModule wifi_module(WIFI_SSID, WIFI_PASSWORD);
+
+    sw::Menu menu(modes);
+
     while (true) {
         menu.ShowOptions();
-        sleep_ms(1000); // set to 50 to make it more responsive
+        if(pending){
+            hw::Display::clear();
+            hw::Display::show();
+            menu.Select(wifi_module);
+            pending = false;
+            continue;
+        }
+        sleep_ms(200);
     }
 }
