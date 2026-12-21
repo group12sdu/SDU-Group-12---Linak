@@ -14,7 +14,7 @@ INSERT INTO rooms (room_id, room_name) VALUES
 (303, 'Building 1 - Floor 3 - Room 303'),
 (304, 'Building 1 - Floor 3 - Room 304');
 
-INSERT INTO room_presets (room_id, cleaning_up_cm, cleaning_down_cm, pretty_picture_cm) VALUES
+INSERT INTO room_presets (room_id, cleaning_up_cm, cleaning_down_cm, presentation_cm) VALUES
 (101, 120, 68, 95),
 (102, 125, 65, 100),
 (103, 115, 70, 90),

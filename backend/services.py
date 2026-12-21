@@ -92,7 +92,7 @@ def apply_room_preset(data):
     main_connection = connect_main()
     main_cursor = main_connection.cursor()
     main_cursor.execute(
-        "SELECT cleaning_up_cm, cleaning_down_cm, pretty_picture_cm FROM room_presets WHERE room_id = %s",
+        "SELECT cleaning_up_cm, cleaning_down_cm, presentation_cm FROM room_presets WHERE room_id = %s",
         (data.room_id,)
     )
     preset_row = main_cursor.fetchone()
@@ -106,7 +106,7 @@ def apply_room_preset(data):
     preset_heights = {
         "cleaning_up": preset_row[0],
         "cleaning_down": preset_row[1],
-        "pretty_picture": preset_row[2]
+        "presentation": preset_row[2]
     }
     if data.preset not in preset_heights:
         main_cursor.close()

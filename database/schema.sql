@@ -15,7 +15,7 @@ CREATE TABLE room_presets (
 room_id int PRIMARY KEY REFERENCES rooms(room_id) ON DELETE CASCADE,
 cleaning_up_cm int,
 cleaning_down_cm int,
-pretty_picture_cm int
+presentation_cm int
 );
 
 CREATE TABLE desks (
