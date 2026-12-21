@@ -82,6 +82,9 @@
         <article>
             <h2>Desks</h2>
             <p>Pick a desk and move it to one of your presets.</p>
+            @if ($stateError)
+                <p class="hint" role="status">{{ $stateError }}</p>
+            @endif
             <div class="table-wrap">
                 <table class="shared-desk-table">
                     <thead>
@@ -99,9 +102,10 @@
                                     Room {{ $desk->room }},
                                     Desk {{ $desk->desk_number }}
                                 </td>
+                                @php $liveState = $deskStates[$desk->code] ?? null; @endphp
                                 <td>
-                                    <span class="desk-height">{{ $desk->height }} cm</span>
-                                    <span @class(['desk-mode', 'is-standing' => $desk->mode === 'Standing', 'is-cleaning' => $desk->mode === 'Cleaning'])>{{ $desk->mode }}</span>
+                                    <span class="desk-height">{{ $liveState['current_height_cm'] ?? $desk->height }} cm</span>
+                                    <span @class(['desk-mode', 'is-standing' => $desk->mode === 'Standing', 'is-cleaning' => $desk->mode === 'Cleaning'])>{{ ($liveState['availability'] ?? null) === 'powered_off' ? 'Powered off' : ($liveState['status'] ?? $desk->mode) }}</span>
                                 </td>
                                 <td>
                                     @if ($desk->backend_paired_at)

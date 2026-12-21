@@ -25,6 +25,9 @@
             @if ($locked)
                 <p class="hint">Cleaning mode is on, so desk heights are locked.</p>
             @endif
+            @if ($stateError)
+                <p class="hint" role="status">{{ $stateError }}</p>
+            @endif
             <div class="table-wrap">
                 <table class="desk-management-table">
                     <thead>
@@ -48,7 +51,13 @@
                                         Desk {{ $desk->desk_number }}
                                     </span>
                                 </td>
-                                <td class="admin-desk-height">{{ $desk->height }} cm</td>
+                                @php $liveState = $deskStates[$desk->code] ?? null; @endphp
+                                <td class="admin-desk-height">
+                                    {{ $liveState['current_height_cm'] ?? $desk->height }} cm
+                                    @if ($liveState)
+                                        <span class="desk-mode">{{ ($liveState['availability'] ?? null) === 'powered_off' ? 'Powered off' : $liveState['status'] }}</span>
+                                    @endif
+                                </td>
                                 <td>
                                     <form class="admin-height-form" method="POST" action="{{ route('admin.desks.update', $desk) }}">
                                         @csrf

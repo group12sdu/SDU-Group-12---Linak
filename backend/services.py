@@ -1,6 +1,7 @@
 import os
 import json
 import urllib.request
+import secrets
 from database_connection import connect_main, connect_middleman
 from psycopg2.extras import RealDictCursor
 
@@ -171,7 +172,7 @@ def get_all_desks():
 
     try:
         with conn.cursor(cursor_factory=RealDictCursor) as cursor:
-            cursor.execute("SELECT * FROM desks")
+            cursor.execute("SELECT desk_id, room_id FROM desks")
             desks = cursor.fetchall()
 
         return [dict(desk) for desk in desks]
@@ -180,19 +181,116 @@ def get_all_desks():
         conn.close()
 
 
+def simulator_request(path, method="GET", payload=None):
+    url = f"{SIMULATOR_URL}/api/v2/{SIMULATOR_API_KEY}/{path.lstrip('/')}"
+    body = None if payload is None else json.dumps(payload).encode("utf-8")
+    req = urllib.request.Request(url, data=body, method=method)
+    if body is not None:
+        req.add_header("Content-Type", "application/json")
+    with urllib.request.urlopen(req, timeout=5) as response:
+        response_body = response.read()
+        return json.loads(response_body.decode("utf-8")) if response_body else {}
+
+
+def get_all_desk_states():
+    desks = simulator_request("desks/state")
+    return {
+        desk_id: {
+            "current_height_cm": desk_data["state"]["position_mm"] / 10,
+            "speed_mms": desk_data["state"]["speed_mms"],
+            "status": desk_data["state"]["status"],
+            "availability": desk_data["availability"],
+            "is_anti_collision": desk_data["state"]["isAntiCollision"],
+            "usage": desk_data["usage"],
+            "errors": desk_data["lastErrors"],
+        }
+        for desk_id, desk_data in desks.items()
+    }
+
+
+def create_desk(desk_id, room_id, building, floor):
+    connection = connect_main()
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT room_name FROM rooms WHERE room_id = %s", (room_id,))
+            room_row = cursor.fetchone()
+            if room_row is None:
+                return {"error": "room not found"}
+            if room_row[0] != f"Building {building} - Floor {floor} - Room {room_id}":
+                return {"error": "desk location does not match the backend room"}
+            cursor.execute("SELECT 1 FROM desks WHERE desk_id = %s", (desk_id,))
+            if cursor.fetchone() is not None:
+                return {"error": "desk already exists"}
+
+        simulator_request("desks", "POST", {"desk_id": desk_id})
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    "INSERT INTO desks (desk_id, room_id, pairing_code, desk_token) VALUES (%s, %s, %s, %s)",
+                    (desk_id, room_id, secrets.randbelow(900000) + 100000, secrets.token_hex(16)),
+                )
+            connection.commit()
+        except Exception:
+            simulator_request(f"desks/{desk_id}", "DELETE")
+            connection.rollback()
+            raise
+        return {"desk_id": desk_id}
+    finally:
+        connection.close()
+
+
+def delete_desk(desk_id):
+    connection = connect_main()
+    middleman_connection = connect_middleman()
+    simulator_removed = False
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT desk_token FROM desks WHERE desk_id = %s", (desk_id,))
+            row = cursor.fetchone()
+        if row is None:
+            return {"error": "desk not found"}
+
+        simulator_request(f"desks/{desk_id}", "DELETE")
+        simulator_removed = True
+        with connection.cursor() as cursor:
+            cursor.execute("DELETE FROM desks WHERE desk_id = %s", (desk_id,))
+        with middleman_connection.cursor() as cursor:
+            cursor.execute("DELETE FROM anonymous_links WHERE desk_token = %s", (row[0],))
+        connection.commit()
+        middleman_connection.commit()
+        return {"desk_id": desk_id}
+    except Exception:
+        connection.rollback()
+        middleman_connection.rollback()
+        if simulator_removed:
+            simulator_request("desks", "POST", {"desk_id": desk_id})
+        raise
+    finally:
+        connection.close()
+        middleman_connection.close()
+
+
+def set_desk_height(desk_id, target_height_cm):
+    return send_move_to_desk(desk_id, target_height_cm)
+
+
+def start_cleaning(target_height_cm):
+    return simulator_request("cleaning/start", "POST", {"position_mm": int(target_height_cm * 10)})
+
+
+def end_cleaning():
+    return simulator_request("cleaning/end", "POST", {})
+
+
 def get_desk_state(desk_id):
-    state_url = (
-        f"{SIMULATOR_URL}/api/v2/"
-        f"{SIMULATOR_API_KEY}/desks/{desk_id}/state"
-    )
-
-    with urllib.request.urlopen(state_url, timeout=5) as response:
-        state = json.loads(response.read().decode("utf-8"))
-
+    desk_data = simulator_request(f"desks/{desk_id}")
+    state = desk_data["state"]
     return {
         "desk_id": desk_id,
         "current_height_cm": state["position_mm"] / 10,
         "speed_mms": state["speed_mms"],
         "status": state["status"],
-        "is_anti_collision": state["isAntiCollision"]
+        "is_anti_collision": state["isAntiCollision"],
+        "usage": desk_data["usage"],
+        "errors": desk_data["lastErrors"],
     }

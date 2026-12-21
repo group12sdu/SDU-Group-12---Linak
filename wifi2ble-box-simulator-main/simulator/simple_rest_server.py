@@ -3,6 +3,7 @@ import json
 import logging
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from desk_manager import DeskManager
+from users import UserType
 
 logger = logging.getLogger(__name__)
 
@@ -84,6 +85,9 @@ class SimpleRESTServer(BaseHTTPRequestHandler):
                 self._send_response(200, desk_ids)
             elif len(self.path_parts) == 5:
                 desk_id = self.path_parts[4]
+                if desk_id == "state":
+                    self._send_response(200, self.desk_manager.get_all_desk_data())
+                    return
                 desk = self.desk_manager.get_desk_data(desk_id)
                 if desk:
                     self._send_response(200, desk)
@@ -144,14 +148,59 @@ class SimpleRESTServer(BaseHTTPRequestHandler):
             self._send_response(400, {"error": "Invalid endpoint"})
 
     def do_POST(self):
-        """Handle unsupported POST method."""
-        logger.warning(f"POST method not allowed: {self.path}")
-        self._send_response(405, {"error": "Method Not Allowed"})
+        if not self._is_valid_path():
+            return
+
+        try:
+            content_length = int(self.headers.get("Content-Length", "0"))
+            data = json.loads(self.rfile.read(content_length))
+        except (ValueError, json.JSONDecodeError):
+            self._send_response(400, {"error": "Invalid JSON body"})
+            return
+
+        if self.path_parts[3] == "desks" and len(self.path_parts) == 4:
+            desk_id = data.get("desk_id")
+            if not isinstance(desk_id, str) or not desk_id:
+                self._send_response(400, {"error": "desk_id is required"})
+                return
+            if not self.desk_manager.add_desk(desk_id, data.get("name", f"DESK {desk_id}"), data.get("manufacturer", "Desk-O-Matic Co."), UserType.ACTIVE):
+                self._send_response(409, {"error": "Desk already exists"})
+                return
+            self._send_response(201, {"desk_id": desk_id})
+            return
+
+        if self.path_parts[3] == "cleaning" and len(self.path_parts) == 5:
+            action = self.path_parts[4]
+            if action == "start":
+                target = data.get("position_mm")
+                if not isinstance(target, int):
+                    self._send_response(400, {"error": "position_mm must be an integer"})
+                    return
+                if not self.desk_manager.start_cleaning(target):
+                    self._send_response(409, {"error": "Cleaning mode is already active"})
+                    return
+                self._send_response(200, {"status": "active"})
+                return
+            if action == "end":
+                if not self.desk_manager.end_cleaning():
+                    self._send_response(409, {"error": "Cleaning mode is not active"})
+                    return
+                self._send_response(200, {"status": "inactive"})
+                return
+
+        self._send_response(404, {"error": "Invalid endpoint"})
 
     def do_DELETE(self):
-        """Handle unsupported DELETE method."""
-        logger.warning(f"DELETE method not allowed: {self.path}")
-        self._send_response(405, {"error": "Method Not Allowed"})
+        if not self._is_valid_path():
+            return
+        if self.path_parts[3] == "desks" and len(self.path_parts) == 5:
+            desk_id = self.path_parts[4]
+            if self.desk_manager.remove_desk(desk_id):
+                self._send_response(200, {"desk_id": desk_id})
+            else:
+                self._send_response(404, {"error": "Desk not found"})
+            return
+        self._send_response(404, {"error": "Invalid endpoint"})
 
     def do_PATCH(self):
         """Handle unsupported PATCH method."""

@@ -5,6 +5,7 @@ use App\Models\Desk;
 use App\Models\User;
 use App\Services\CleaningService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 
 uses(RefreshDatabase::class);
 
@@ -51,6 +52,7 @@ test('an admin can save the cleaning schedule with a fixed height', function () 
 });
 
 test('an admin can start and end cleaning mode', function () {
+    Http::fake(['*' => Http::response(['status' => 'ok'], 200)]);
     $admin = makeCleaningAdmin();
     makeCleaningDesk();
 
@@ -67,9 +69,14 @@ test('an admin can start and end cleaning mode', function () {
         ->assertRedirect('/admin/cleaning');
 
     expect(CleaningSetting::current()->active)->toBeFalse();
+    Http::assertSent(fn ($request) => $request->method() === 'POST'
+        && str_ends_with($request->url(), '/api/cleaning/start'));
+    Http::assertSent(fn ($request) => $request->method() === 'POST'
+        && str_ends_with($request->url(), '/api/cleaning/end'));
 });
 
 test('scheduled cleaning runs once at the configured time', function () {
+    Http::fake(['*' => Http::response(['status' => 'ok'], 200)]);
     makeCleaningDesk();
     $setting = CleaningSetting::current();
     $setting->update([
@@ -83,4 +90,20 @@ test('scheduled cleaning runs once at the configured time', function () {
     expect($service->runScheduled())->toBeTrue()
         ->and($service->runScheduled())->toBeFalse()
         ->and(CleaningSetting::current()->active)->toBeTrue();
+});
+
+test('scheduled cleaning is not marked as run when the backend rejects the request', function () {
+    $setting = CleaningSetting::current();
+    $setting->update([
+        'enabled' => true,
+        'time' => now()->format('H:i'),
+        'last_run_date' => null,
+    ]);
+    Http::fake(['*' => Http::response(['error' => 'simulator unavailable'], 503)]);
+
+    expect(fn () => app(CleaningService::class)->runScheduled())
+        ->toThrow(\Illuminate\Http\Client\RequestException::class);
+
+    expect(CleaningSetting::current()->last_run_date)->toBeNull()
+        ->and(CleaningSetting::current()->active)->toBeFalse();
 });

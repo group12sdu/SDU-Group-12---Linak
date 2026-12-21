@@ -6,23 +6,43 @@ use App\Http\Controllers\Controller;
 use App\Models\Desk;
 use App\Models\User;
 use App\Services\CleaningService;
+use App\Services\DeskBackendClient;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
 class DeskController extends Controller
 {
-    public function __construct(private CleaningService $cleaning) {}
+    public function __construct(
+        private CleaningService $cleaning,
+        private DeskBackendClient $deskBackend,
+    ) {}
 
     public function index()
     {
+        $desks = Desk::query()
+            ->orderBy('building')
+            ->orderBy('floor')
+            ->orderBy('room')
+            ->orderBy('desk_number')
+            ->get();
+        $stateError = null;
+        try {
+            $deskStates = $this->deskBackend->getDeskStates();
+            if ($desks->contains(fn (Desk $desk) => ! array_key_exists($desk->code, $deskStates))) {
+                $stateError = 'Some desks have no live simulator state; their displayed heights are the last website values.';
+            }
+        } catch (RequestException|ConnectionException) {
+            $deskStates = [];
+            $stateError = 'Live desk state is unavailable; displayed heights are the last website values.';
+        }
+
         return view('admin.desks', [
-            'desks' => Desk::query()
-                ->orderBy('building')
-                ->orderBy('floor')
-                ->orderBy('room')
-                ->orderBy('desk_number')
-                ->get(),
+            'desks' => $desks,
+            'deskStates' => $deskStates,
+            'stateError' => $stateError,
             'locked' => $this->cleaning->isActive(),
         ]);
     }
@@ -43,6 +63,15 @@ class DeskController extends Controller
         ]);
 
         $desk = Desk::create($data + ['height' => 72, 'mode' => 'Sitting']);
+        try {
+            $this->deskBackend->createDesk($desk->code, (int) $desk->building, (int) $desk->floor, (int) $desk->room);
+        } catch (RequestException) {
+            $desk->delete();
+            return back()->with('toast', ['error', 'The backend rejected desk provisioning; no website desk was created.']);
+        } catch (ConnectionException) {
+            $desk->delete();
+            return back()->with('toast', ['error', 'The desk was not added because the backend or simulator is unavailable.']);
+        }
 
         return back()->with('toast',['success', "Desk {$desk->code} added."]);
     }
@@ -65,16 +94,28 @@ class DeskController extends Controller
         }
 
         $height = (int) $request->input('height');
-        if ($height !== $desk->height) {
-            $desk->update(['height' => $height, 'mode' => 'Custom']);
-            return back()->with('toast', ['success', "Desk {$desk->code} height set to {$height} cm."]);
+        try {
+            $this->deskBackend->setDeskHeight($desk->code, $height);
+        } catch (RequestException) {
+            return back()->with('toast', ['error', "The backend rejected the requested height for desk {$desk->code}."]);
+        } catch (ConnectionException) {
+            return back()->with('toast', ['error', "Desk {$desk->code} was not changed because the backend or simulator is unavailable."]);
         }
 
-        return back()->with('toast', ['info', "Desk {$desk->code} is already set to {$height} cm."]);
+        $desk->update(['height' => $height, 'mode' => 'Custom']);
+        return back()->with('toast', ['success', "Desk {$desk->code} target set to {$height} cm."]);
     }
+
     public function destroy(Desk $desk): RedirectResponse
     {
         $code = $desk->code;
+        try {
+            $this->deskBackend->deleteDesk($code);
+        } catch (RequestException) {
+            return back()->with('toast', ['error', "The backend rejected removal of desk {$code}."]);
+        } catch (ConnectionException) {
+            return back()->with('toast', ['error', "Desk {$code} was not removed because the backend or simulator is unavailable."]);
+        }
         $desk->delete();
 
         return back()->with('toast', ['warning', "Desk {$code} removed."]);

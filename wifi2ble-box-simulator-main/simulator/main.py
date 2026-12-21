@@ -4,6 +4,8 @@ import argparse
 import ssl
 import random
 import logging
+import os
+from pathlib import Path
 from http.server import HTTPServer
 from users import UserType
 from desk_manager import DeskManager
@@ -29,6 +31,20 @@ def generate_desk_id():
 def generate_desk_name():
     return f"DESK {random.randint(1000, 9999)}"
 
+
+def backend_auth_token():
+    token = os.getenv("DESK_BACKEND_TOKEN")
+    if token:
+        return token
+
+    env_file = Path(__file__).resolve().parents[2] / "backend" / ".env"
+    if env_file.is_file():
+        for line in env_file.read_text(encoding="utf-8").splitlines():
+            key, separator, value = line.partition("=")
+            if separator and key.strip() == "DESK_BACKEND_TOKEN":
+                return value.strip().strip("\\\"'")
+    return None
+
 def run(server_class=HTTPServer, handler_class=SimpleRESTServer, port=8002, use_https=False, cert_file=None, key_file=None, 
         speed=60, no_user_simulation=False, collision_chance=3, poweroff_chance=3):
     logger.info(f"Initializing DeskManager with simulation speed: {speed}, collision chance: {collision_chance}%, poweroff chance: {poweroff_chance}%")
@@ -39,24 +55,29 @@ def run(server_class=HTTPServer, handler_class=SimpleRESTServer, port=8002, use_
     backend_url = "http://localhost:8001/api/desks"
 
     try:
-        with urllib.request.urlopen(backend_url, timeout=10) as response:
+        headers = {}
+        token = backend_auth_token()
+        if token:
+            headers["Authorization"] = f"Bearer {token}"
+        request = urllib.request.Request(backend_url, headers=headers)
+        with urllib.request.urlopen(request, timeout=10) as response:
             database_desks = json.loads(response.read().decode("utf-8"))
 
         logger.info(f"Received {len(database_desks)} desks from backend.")
 
-        for desk in database_desks:
-            desk_id = str(desk["desk_id"])
-            desk_name = f"DESK {desk_id}"
+        database_desk_ids = {str(desk["desk_id"]) for desk in database_desks}
+        for desk_id in set(desk_manager.desks) - database_desk_ids:
+            desk_manager.remove_desk(desk_id)
 
+        for desk_id in database_desk_ids:
             desk_manager.add_desk(
                 desk_id,
-                desk_name,
+                f"DESK {desk_id}",
                 "Desk-O-Matic Co.",
                 UserType.ACTIVE
             )
 
-
-        logger.info(f"Successfully added {len(database_desks)} desks to simulator.")
+        logger.info(f"Synchronized {len(database_desk_ids)} database desks with simulator.")
 
     except Exception as e:
         logger.error(f"Failed to load desks from backend: {e}")
