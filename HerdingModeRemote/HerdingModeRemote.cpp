@@ -23,18 +23,6 @@ namespace hw = hardware;
 #include "./Hardware/hardware_constants.h"
 namespace hwc = hardware_constants;
 
-#ifndef WIFI_SSID
-#define WIFI_SSID "-"
-#endif
-
-#ifndef WIFI_PASSWORD
-#define WIFI_PASSWORD "-"
-#endif
-
-#ifndef ROOM
-#define ROOM "-"
-#endif
-
 namespace{
     volatile bool pending{false};
 }
@@ -45,7 +33,7 @@ void hw::button_isr(uint gpio, std::uint32_t events){
         return;
     }
     
-    if(pending)
+    if(!pending)
     {pending = true;}
     
     std::cout << "button pressed";
@@ -64,10 +52,32 @@ int main()
     EXAMPLE_HTTP_REQUEST_T cleaning_up_req{};
     EXAMPLE_HTTP_REQUEST_T cleaning_down_req{};
     EXAMPLE_HTTP_REQUEST_T presentation_req{};
-    
-    sw::InitializeRequest(cleaning_up_req, "cleaning_up", ROOM);
-    sw::InitializeRequest(cleaning_down_req, "cleaning_down", ROOM);
-    sw::InitializeRequest(presentation_req, "presentation", ROOM);
+
+    // Each request gets its own URL storage
+    std::string cleaning_up_url;
+    std::string cleaning_down_url;
+    std::string presentation_url;
+
+    sw::InitializeRequest(
+        cleaning_up_req,
+        cleaning_up_url,
+        "cleaning_up",
+        ROOM
+    );
+
+    sw::InitializeRequest(
+        cleaning_down_req,
+        cleaning_down_url,
+        "cleaning_down",
+        ROOM
+    );
+
+    sw::InitializeRequest(
+        presentation_req,
+        presentation_url,
+        "presentation",
+        ROOM
+    );
     
     std::vector<sw::HerdingMode> modes{
         {"cleaning_up", cleaning_up_req}, 
@@ -75,7 +85,7 @@ int main()
         {"presentation", presentation_req}
     };
     
-    nw::WifiModule wifi_module(WIFI_SSID, WIFI_PASSWORD);
+    nw::WifiModule wifi_module{};
 
     sw::Menu menu(modes);
 

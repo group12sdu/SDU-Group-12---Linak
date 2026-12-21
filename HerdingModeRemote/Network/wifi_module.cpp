@@ -9,8 +9,15 @@ extern "C"{
 #include "network_constants.h"
 namespace nwc = network_constants;
 
-network::WifiModule::WifiModule(char* ssid, char* password)
-    : SSID{ssid}, PASSWORD{password}
+#ifndef WIFI_SSID
+#define WIFI_SSID "-"
+#endif
+
+#ifndef WIFI_PASSWORD
+#define WIFI_PASSWORD "-"
+#endif
+
+network::WifiModule::WifiModule()
 {
     if(cyw43_arch_init()){std::cout << "wifi module failed, tought luck\n"; return;}
     cyw43_arch_enable_sta_mode();
@@ -23,7 +30,7 @@ bool network::WifiModule::CheckConnection() const{ //returns ture if the wifimod
 
 bool network::WifiModule::Connect() const{ //returns true if connection is successful
     if(CheckConnection()){return true;}
-    if(cyw43_arch_wifi_connect_timeout_ms(SSID, PASSWORD, CYW43_AUTH_WPA2_AES_PSK, nwc::CONNECT_TIMEOUT_MS))
+    if(cyw43_arch_wifi_connect_timeout_ms(WIFI_SSID, WIFI_PASSWORD, CYW43_AUTH_WPA2_AES_PSK, nwc::CONNECT_TIMEOUT_MS))
     {return false;}
     return true;
 }
