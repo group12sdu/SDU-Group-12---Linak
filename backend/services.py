@@ -1,8 +1,32 @@
+import os
+import json
+import urllib.request
 from database_connection import connect_main, connect_middleman
+from psycopg2.extras import RealDictCursor
+
+SIMULATOR_URL = os.getenv("SIMULATOR_URL", "http://localhost:8000")
+SIMULATOR_API_KEY = os.getenv("SIMULATOR_API_KEY", "E9Y2LxT4g1hQZ7aD8nR3mWx5P0qK6pV7")
 
 # this is our helper function for moving desks other functions will call it later
 def send_move_to_desk(desk_id, target_height_cm):
-    return {"desk_id": desk_id, "target_height_cm": target_height_cm}
+
+    sim_desk_id = str(desk_id)
+
+    position_mm = int(target_height_cm * 10)
+    move_url = f"{SIMULATOR_URL}/api/v2/{SIMULATOR_API_KEY}/desks/{sim_desk_id}/state"
+    body = json.dumps({"position_mm": position_mm}).encode("utf-8")
+    req = urllib.request.Request(move_url, data=body, method="PUT")
+    req.add_header("Content-Type", "application/json")
+
+    with urllib.request.urlopen(req, timeout=5) as response:
+        response.read()
+
+    return {
+        "desk_id": desk_id,
+        "simulator_desk_id": sim_desk_id,
+        "target_height_cm": target_height_cm,
+        "position_mm": position_mm
+    }
 
 def pair_desk(data):
     main_connection = connect_main()
@@ -140,3 +164,35 @@ def update_user_presets(data):
     main_cursor.close()
     main_connection.close()
     return {"user_id": data.user_id}
+
+# This should GET all desks from the database
+def get_all_desks():
+    conn = connect_main()
+
+    try:
+        with conn.cursor(cursor_factory=RealDictCursor) as cursor:
+            cursor.execute("SELECT * FROM desks")
+            desks = cursor.fetchall()
+
+        return [dict(desk) for desk in desks]
+
+    finally:
+        conn.close()
+
+
+def get_desk_state(desk_id):
+    state_url = (
+        f"{SIMULATOR_URL}/api/v2/"
+        f"{SIMULATOR_API_KEY}/desks/{desk_id}/state"
+    )
+
+    with urllib.request.urlopen(state_url, timeout=5) as response:
+        state = json.loads(response.read().decode("utf-8"))
+
+    return {
+        "desk_id": desk_id,
+        "current_height_cm": state["position_mm"] / 10,
+        "speed_mms": state["speed_mms"],
+        "status": state["status"],
+        "is_anti_collision": state["isAntiCollision"]
+    }

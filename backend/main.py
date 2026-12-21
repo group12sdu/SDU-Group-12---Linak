@@ -4,7 +4,6 @@ import os
 import models
 import services
 
-
 def load_environment_file():
     environment_file = os.path.join(os.path.dirname(__file__), '.env')
     if not os.path.isfile(environment_file):
@@ -57,6 +56,10 @@ def handle_error(e):
 def health():
     return jsonify({"status": "ok"}), 200
 
+@app.route("/api/desks", methods=["GET"])
+def get_desks():
+    return jsonify(services.get_all_desks()), 200
+
 
 @app.route("/api/desks/pair", methods=["POST"])
 def pair():
@@ -101,6 +104,11 @@ def update_presets():
     req = models.UserPresetUpdate(data["user_id"], data["sit_height_cm"], data["stand_height_cm"])
     result = services.update_user_presets(req)
     return jsonify(result), 404 if "error" in result else 200
+
+
+@app.route("/api/desks/<int:desk_id>/state", methods=["GET"])
+def get_desk_state(desk_id):
+    return jsonify(services.get_desk_state(desk_id)), 200
 
 
 if __name__ == "__main__":

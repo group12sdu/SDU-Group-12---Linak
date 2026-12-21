@@ -10,6 +10,7 @@ def connect_main():
         password=os.getenv("MAIN_DB_PASSWORD", "")
     )
 
+
 def connect_middleman():
     return psycopg2.connect(
         host=os.getenv("MIDDLEMAN_DB_HOST", "localhost"),
