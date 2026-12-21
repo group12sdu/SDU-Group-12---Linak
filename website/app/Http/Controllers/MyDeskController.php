@@ -9,6 +9,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Str;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
 
 class MyDeskController extends Controller
@@ -22,9 +23,23 @@ class MyDeskController extends Controller
     {
         $user = $request->user();
 
+        $desks = Desk::orderBy('building')->orderBy('floor')->orderBy('room')->orderBy('desk_number')->get();
+        $stateError = null;
+        try {
+            $deskStates = $this->deskBackend->getDeskStates();
+            if ($desks->contains(fn (Desk $desk) => ! array_key_exists($desk->code, $deskStates))) {
+                $stateError = 'Some desks have no live simulator state; their displayed heights are the last website values.';
+            }
+        } catch (RequestException|ConnectionException) {
+            $deskStates = [];
+            $stateError = 'Live desk state is unavailable; displayed heights are the last website values.';
+        }
+
         return view('my-desk', [
             'user' => $user,
-            'desks' => Desk::orderBy('building')->orderBy('floor')->orderBy('room')->orderBy('desk_number')->get(),
+            'desks' => $desks,
+            'deskStates' => $deskStates,
+            'stateError' => $stateError,
             'locked' => $this->cleaning->isActive(),
         ]);
     }

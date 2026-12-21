@@ -9,14 +9,14 @@ The API server can be started in either HTTP or HTTPS mode.
 ### Starting the Server
 
 #### 1. **HTTP Mode** (default):  
-To start the server in HTTP mode on the default port (8000), run:
+To start the server in HTTP mode on the default port (8002), run:
 
 ```bash
-python simulator/main.py --port 8000
+python simulator/main.py --port 8002
 ```
 
 - Options:
-   - __--port__: (Optional) Specify the port to use for the server. The default is 8000
+   - __--port__: (Optional) Specify the port to use for the server. The default is 8002
 
 #### 2. **HTTPS Mode**:
 To enable HTTPS, you need to provide paths to the SSL certificate and key files. Here’s an example of starting the server on port 8443 in HTTPS mode:
@@ -200,6 +200,18 @@ Replace `<api_key>` with a valid API key from `api_keys.json`.
   - `404 Not Found`: Desk or category not found.
   - `401 Unauthorized`: Invalid API key.
   - `400 Bad Request`: Incorrect endpoint format or invalid data type in the request body.
+
+### 5. Runtime Desk and Cleaning Operations
+
+The backend uses these simulator endpoints to keep PostgreSQL desk records and simulator instances aligned:
+
+- `GET /api/v2/<api_key>/desks/state` returns a map of desk IDs to full state snapshots.
+- `POST /api/v2/<api_key>/desks` with `{"desk_id":"B1-F1-R101-D1"}` provisions a simulator desk.
+- `DELETE /api/v2/<api_key>/desks/<desk_id>` removes a simulator desk.
+- `POST /api/v2/<api_key>/cleaning/start` with `{"position_mm":1200}` stores current targets and moves all desks to the cleaning target.
+- `POST /api/v2/<api_key>/cleaning/end` restores the targets saved when cleaning started.
+
+Cleaning target snapshots are persisted with simulator state so an orderly restart retains the restore operation.
 
 ## Error Responses
 

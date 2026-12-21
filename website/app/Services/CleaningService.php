@@ -9,6 +9,8 @@ use Illuminate\Support\Facades\DB;
 
 class CleaningService
 {
+    public function __construct(private DeskBackendClient $deskBackend) {}
+
     public function isActive(): bool
     {
         return (bool) CleaningSetting::current()->active;
@@ -23,6 +25,7 @@ class CleaningService
         }
 
         $target = $setting->targetHeight();
+        $this->deskBackend->startCleaning($target);
 
         return DB::transaction(function () use ($setting, $target) {
             // Remember what everything was, so we can restore it afterwards.
@@ -49,6 +52,7 @@ class CleaningService
             return false;
         }
 
+        $this->deskBackend->endCleaning();
         DB::transaction(function () use ($setting) {
             Desk::query()->whereNotNull('previous_height')->update([
                 'height' => DB::raw('previous_height'),
@@ -85,8 +89,11 @@ class CleaningService
             return false;
         }
 
-        $setting->update(['last_run_date' => $now->toDateString()]);
+        $started = $this->start() !== null;
+        if ($started) {
+            $setting->update(['last_run_date' => $now->toDateString()]);
+        }
 
-        return $this->start() !== null;
+        return $started;
     }
 }

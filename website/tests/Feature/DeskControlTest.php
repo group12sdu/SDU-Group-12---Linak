@@ -112,6 +112,7 @@ test('cleaning mode blocks shared desk movement', function () {
 });
 
 test('cleaning mode restores desk height after it ends', function () {
+    Http::fake(['*' => Http::response(['status' => 'ok'], 200)]);
     $desk = makeSharedDesk();
     $setting = CleaningSetting::current();
     $service = app(CleaningService::class);

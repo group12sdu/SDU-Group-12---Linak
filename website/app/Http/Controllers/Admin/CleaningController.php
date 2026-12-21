@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\CleaningSetting;
 use App\Models\User;
 use App\Services\CleaningService;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -59,7 +61,13 @@ class CleaningController extends Controller
 
     public function start(): RedirectResponse
     {
-        $count = $this->cleaning->start();
+        try {
+            $count = $this->cleaning->start();
+        } catch (RequestException) {
+            return back()->with('toast', ['error', 'Cleaning mode could not start because the backend or simulator rejected the request.']);
+        } catch (ConnectionException) {
+            return back()->with('toast', ['error', 'Cleaning mode could not start because the backend or simulator is unavailable.']);
+        }
         if ($count === null) {
             return back()->with('toast', ['info', 'Cleaning mode is already on.']);
         }
@@ -71,10 +79,17 @@ class CleaningController extends Controller
 
     public function end(): RedirectResponse
     {
-        if (! $this->cleaning->end()) {
+        try {
+            $ended = $this->cleaning->end();
+        } catch (RequestException) {
+            return back()->with('toast', ['error', 'Cleaning mode could not end because the backend or simulator rejected the request.']);
+        } catch (ConnectionException) {
+            return back()->with('toast', ['error', 'Cleaning mode could not end because the backend or simulator is unavailable.']);
+        }
+        if (! $ended) {
             return back()->with('toast', ['info', 'Cleaning mode is not on.']);
         }
 
-        return back()->with('toast', ['success', 'Cleaning mode ended: desks are back at their previous heights.']);
+        return back()->with('toast', ['success', 'Cleaning mode ended: desks are returning to their previous heights.']);
     }
 }

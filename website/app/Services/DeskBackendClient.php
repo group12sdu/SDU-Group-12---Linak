@@ -28,6 +28,43 @@ class DeskBackendClient
             ->json();
     }
 
+    public function getDeskStates(): array
+    {
+        return $this->request()->get('/api/desks/states')->throw()->json();
+    }
+
+    public function createDesk(string $deskId, int $building, int $floor, int $roomId): array
+    {
+        return $this->request()->post('/api/desks', [
+            'desk_id' => $deskId,
+            'building' => $building,
+            'floor' => $floor,
+            'room_id' => $roomId,
+        ])->throw()->json();
+    }
+
+    public function deleteDesk(string $deskId): array
+    {
+        return $this->request()->delete('/api/desks/'.rawurlencode($deskId))->throw()->json();
+    }
+
+    public function setDeskHeight(string $deskId, int $height): array
+    {
+        return $this->request()->put('/api/desks/'.rawurlencode($deskId).'/position', [
+            'target_height_cm' => $height,
+        ])->throw()->json();
+    }
+
+    public function startCleaning(int $height): array
+    {
+        return $this->request()->post('/api/cleaning/start', ['target_height_cm' => $height])->throw()->json();
+    }
+
+    public function endCleaning(): array
+    {
+        return $this->request()->post('/api/cleaning/end')->throw()->json();
+    }
+
     private function request()
     {
         $request = Http::baseUrl(config('services.desk_backend.url'))

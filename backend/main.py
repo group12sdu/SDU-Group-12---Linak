@@ -1,6 +1,7 @@
 from flask import Flask, request, jsonify
 import hmac
 import os
+import re
 import models
 import services
 
@@ -59,6 +60,60 @@ def health():
 @app.route("/api/desks", methods=["GET"])
 def get_desks():
     return jsonify(services.get_all_desks()), 200
+
+
+@app.route("/api/desks/states", methods=["GET"])
+def get_desk_states():
+    return jsonify(services.get_all_desk_states()), 200
+
+
+@app.route("/api/desks", methods=["POST"])
+def create_desk():
+    data, error = json_body(["desk_id", "building", "floor", "room_id"])
+    if error:
+        return error
+    desk_match = re.fullmatch(r"B(\d+)-F(\d+)-R(\d+)-D(\d+)", data["desk_id"] if isinstance(data["desk_id"], str) else "")
+    location = (data["building"], data["floor"], data["room_id"])
+    if (desk_match is None
+            or any(type(value) is not int or value < 1 for value in location)
+            or tuple(int(part) for part in desk_match.groups()[:3]) != location):
+        return jsonify({"error": "invalid desk_id or location"}), 400
+    result = services.create_desk(data["desk_id"], data["room_id"], data["building"], data["floor"])
+    return jsonify(result), 409 if "already exists" in result.get("error", "") else (404 if "error" in result else 201)
+
+
+@app.route("/api/desks/<desk_id>", methods=["DELETE"])
+def delete_desk(desk_id):
+    result = services.delete_desk(desk_id)
+    return jsonify(result), 404 if "error" in result else 200
+
+
+@app.route("/api/desks/<desk_id>/position", methods=["PUT"])
+def set_desk_position(desk_id):
+    data, error = json_body(["target_height_cm"])
+    if error:
+        return error
+    height = data["target_height_cm"]
+    if isinstance(height, bool) or not isinstance(height, (int, float)) or not 65 <= height <= 125:
+        return jsonify({"error": "target_height_cm must be between 65 and 125"}), 400
+    result = services.set_desk_height(desk_id, height)
+    return jsonify(result), 404 if "error" in result else 200
+
+
+@app.route("/api/cleaning/start", methods=["POST"])
+def start_cleaning():
+    data, error = json_body(["target_height_cm"])
+    if error:
+        return error
+    height = data["target_height_cm"]
+    if isinstance(height, bool) or not isinstance(height, (int, float)) or not 65 <= height <= 125:
+        return jsonify({"error": "target_height_cm must be between 65 and 125"}), 400
+    return jsonify(services.start_cleaning(height)), 200
+
+
+@app.route("/api/cleaning/end", methods=["POST"])
+def end_cleaning():
+    return jsonify(services.end_cleaning()), 200
 
 
 @app.route("/api/desks/pair", methods=["POST"])

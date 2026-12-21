@@ -20,11 +20,13 @@ class DeskManager:
         self.desks = {}
         self.users = {}
         self.powered_off_desks = {}
+        self.cleaning_previous_positions = {}
+        self.cleaning_target_position_mm = None
         self.update_thread = None
         self.simulation_thread = None
         self.power_off_thread = None
         self.stop_event = threading.Event()
-        self.lock = threading.Lock()
+        self.lock = threading.RLock()
         self.current_time_s = 43200
         self.simulation_speed = simulation_speed
         self.collision_chance = collision_chance
@@ -35,6 +37,43 @@ class DeskManager:
         """Return the list of desk IDs, excluding powered-off desks."""
         with self.lock:
             return [desk_id for desk_id in self.desks if desk_id not in self.powered_off_desks]
+
+    def get_all_desk_data(self):
+        with self.lock:
+            return {
+                desk_id: {
+                    **desk.get_data(),
+                    "availability": "powered_off" if desk_id in self.powered_off_desks else "online",
+                }
+                for desk_id, desk in self.desks.items()
+            }
+
+    def start_cleaning(self, target_position_mm):
+        with self.lock:
+            if self.cleaning_target_position_mm is not None:
+                return False
+            self.cleaning_previous_positions = {
+                desk_id: desk.get_target_position()
+                for desk_id, desk in self.desks.items()
+            }
+            self.cleaning_target_position_mm = target_position_mm
+            for desk in self.desks.values():
+                desk.set_target_position(target_position_mm)
+            self.save_state()
+            return True
+
+    def end_cleaning(self):
+        with self.lock:
+            if self.cleaning_target_position_mm is None:
+                return False
+            for desk_id, position_mm in self.cleaning_previous_positions.items():
+                desk = self.desks.get(desk_id)
+                if desk:
+                    desk.set_target_position(position_mm)
+            self.cleaning_previous_positions = {}
+            self.cleaning_target_position_mm = None
+            self.save_state()
+            return True
 
     def get_desk(self, desk_id):
         """Get a desk by its ID."""
@@ -70,6 +109,9 @@ class DeskManager:
                 desk = Desk(desk_id, name, manufacturer, collision_chance=self.collision_chance)
                 self.desks[desk_id] = desk
                 self.users[desk_id] = self._create_user(desk, user_type)
+                if self.cleaning_target_position_mm is not None:
+                    self.cleaning_previous_positions[desk_id] = desk.get_target_position()
+                    desk.set_target_position(self.cleaning_target_position_mm)
                 logger.info(f"Desk ID={desk_id} added with user type {user_type}.")
                 return True
             logger.warning(f"Desk ID={desk_id} already exists. Skipping addition.")
@@ -82,6 +124,7 @@ class DeskManager:
                 del self.desks[desk_id]
                 del self.users[desk_id]
                 self.powered_off_desks.pop(desk_id, None)
+                self.cleaning_previous_positions.pop(desk_id, None)
                 logger.info(f"Desk ID={desk_id} and user removed.")
                 return True
             logger.warning(f"Attempted to remove non-existent desk ID={desk_id}.")
@@ -127,10 +170,11 @@ class DeskManager:
         while not self.stop_event.is_set():
             if self.is_daytime():
                 with self.lock:
-                    for desk_id, user in self.users.items():
-                        if desk_id not in self.powered_off_desks:
-                            logger.debug(f"User simulation for desk {desk_id}.")
-                            user.simulate(5*self.simulation_speed)
+                    if self.cleaning_target_position_mm is None:
+                        for desk_id, user in self.users.items():
+                            if desk_id not in self.powered_off_desks:
+                                logger.debug(f"User simulation for desk {desk_id}.")
+                                user.simulate(5*self.simulation_speed)
             time.sleep(5)
 
     def _simulate_power_off(self):
@@ -200,10 +244,12 @@ class DeskManager:
                     "user": self.users[desk_id].__class__.__name__.replace("User", "").lower(),
                 }
                 state[desk_id]["desk_data"]["clock_s"] = desk.clock_s
-                state["current_time_s"] = self.current_time_s
-                state["simulation_speed"] = self.simulation_speed
-                state["collision_chance"] = self.collision_chance
-                state["poweroff_chance"] = self.poweroff_chance
+            state["current_time_s"] = self.current_time_s
+            state["simulation_speed"] = self.simulation_speed
+            state["collision_chance"] = self.collision_chance
+            state["poweroff_chance"] = self.poweroff_chance
+            state["cleaning_previous_positions"] = self.cleaning_previous_positions
+            state["cleaning_target_position_mm"] = self.cleaning_target_position_mm
         with open(self.STATE_FILE, "w") as f:
             json.dump(state, f)
         logger.info(f"Desk Manager state saved to {self.STATE_FILE}.")
@@ -218,8 +264,10 @@ class DeskManager:
                     self.simulation_speed = data.get("simulation_speed", self.simulation_speed)
                     self.collision_chance = data.get("collision_chance", self.collision_chance)
                     self.poweroff_chance = data.get("poweroff_chance", self.poweroff_chance)
+                    self.cleaning_previous_positions = data.get("cleaning_previous_positions", {})
+                    self.cleaning_target_position_mm = data.get("cleaning_target_position_mm")
                     for desk_id, saved_data in data.items():
-                        if desk_id in [ "current_time_s", "simulation_speed", "collision_chance", "poweroff_chance" ]:
+                        if desk_id in [ "current_time_s", "simulation_speed", "collision_chance", "poweroff_chance", "cleaning_previous_positions", "cleaning_target_position_mm" ]:
                             continue
                         desk_data = saved_data["desk_data"]
                         user_type = UserType(saved_data["user"])
@@ -237,6 +285,8 @@ class DeskManager:
                         desk.clock_s = desk_data["clock_s"]
                         self.desks[desk_id] = desk
                         self.users[desk_id] = self._create_user(desk, user_type)
+                        if self.cleaning_target_position_mm is not None:
+                            desk.set_target_position(self.cleaning_target_position_mm)
                     logger.info(f"Desk Manager state loaded from {self.STATE_FILE}")
                     logger.info(f"Desk Manager current time: {self.current_time_s}, simulation speed: {self.simulation_speed}, " \
                                 f"collision chance: {self.collision_chance * 100}%, poweroff chance: {self.poweroff_chance * 100}%")
