@@ -7,11 +7,8 @@ extern "C"{
 
 namespace network{
     class WifiModule{
-        private:
-            const char* SSID;
-            const char* PASSWORD;
         public:
-            WifiModule(char* ssid, char* password);
+            WifiModule();
             ~WifiModule() = default;
             bool CheckConnection() const;
             bool Connect() const;

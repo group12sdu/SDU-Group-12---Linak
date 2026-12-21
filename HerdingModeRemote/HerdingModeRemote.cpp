@@ -23,18 +23,6 @@ namespace hw = hardware;
 #include "./Hardware/hardware_constants.h"
 namespace hwc = hardware_constants;
 
-#ifndef WIFI_SSID
-#define WIFI_SSID "-"
-#endif
-
-#ifndef WIFI_PASSWORD
-#define WIFI_PASSWORD "-"
-#endif
-
-#ifndef ROOM
-#define ROOM "-"
-#endif
-
 namespace{
     volatile bool pending{false};
 }
@@ -97,7 +85,7 @@ int main()
         {"presentation", presentation_req}
     };
     
-    nw::WifiModule wifi_module(WIFI_SSID, WIFI_PASSWORD);
+    nw::WifiModule wifi_module{};
 
     sw::Menu menu(modes);
 

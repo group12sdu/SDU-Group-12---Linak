@@ -8,12 +8,7 @@ extern "C" {
 }
 
 namespace software {
-    void InitializeRequest(
-        EXAMPLE_HTTP_REQUEST_T& request,
-        std::string& url_storage,
-        const std::string& name,
-        const std::string& room
-    );
+    void InitializeRequest(EXAMPLE_HTTP_REQUEST_T& request, std::string& url_storage, const std::string& name, const std::string& room);
 }
 
 #endif

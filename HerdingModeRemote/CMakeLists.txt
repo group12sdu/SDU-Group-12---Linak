@@ -83,3 +83,8 @@ include(${CMAKE_CURRENT_LIST_DIR}/room.cmake)
 target_compile_definitions(HerdingModeRemote PRIVATE
         ROOM="${ROOM}"
 )
+include(${CMAKE_CURRENT_LIST_DIR}/host.cmake)
+target_compile_definitions(HerdingModeRemote PRIVATE
+        HOST="${HOST}"
+        PORT=${PORT}
+)
