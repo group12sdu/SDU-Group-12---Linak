@@ -29,7 +29,7 @@ def generate_desk_id():
 def generate_desk_name():
     return f"DESK {random.randint(1000, 9999)}"
 
-def run(server_class=HTTPServer, handler_class=SimpleRESTServer, port=8000, use_https=False, cert_file=None, key_file=None, 
+def run(server_class=HTTPServer, handler_class=SimpleRESTServer, port=8002, use_https=False, cert_file=None, key_file=None, 
         speed=60, no_user_simulation=False, collision_chance=3, poweroff_chance=3):
     logger.info(f"Initializing DeskManager with simulation speed: {speed}, collision chance: {collision_chance}%, poweroff chance: {poweroff_chance}%")
     desk_manager = DeskManager(speed, collision_chance / 100.0, poweroff_chance / 100.0)
@@ -103,7 +103,7 @@ def run(server_class=HTTPServer, handler_class=SimpleRESTServer, port=8000, use_
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Start a simple REST API server.")
-    parser.add_argument("--port", type=int, default=8000, help="Port to run the server on (default: 8000)")
+    parser.add_argument("--port", type=int, default=8002, help="Port to run the server on (default: 8002)")
     parser.add_argument("--https", action="store_true", help="Enable HTTPS")
     parser.add_argument("--certfile", type=str, help="Path to the SSL certificate file")
     parser.add_argument("--keyfile", type=str, help="Path to the SSL key file")

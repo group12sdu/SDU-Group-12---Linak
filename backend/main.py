@@ -106,7 +106,7 @@ def update_presets():
     return jsonify(result), 404 if "error" in result else 200
 
 
-@app.route("/api/desks/<int:desk_id>/state", methods=["GET"])
+@app.route("/api/desks/<desk_id>/state", methods=["GET"])
 def get_desk_state(desk_id):
     return jsonify(services.get_desk_state(desk_id)), 200
 

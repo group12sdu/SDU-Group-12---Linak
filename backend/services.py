@@ -4,7 +4,7 @@ import urllib.request
 from database_connection import connect_main, connect_middleman
 from psycopg2.extras import RealDictCursor
 
-SIMULATOR_URL = os.getenv("SIMULATOR_URL", "http://localhost:8000")
+SIMULATOR_URL = os.getenv("SIMULATOR_URL", "http://localhost:8002")
 SIMULATOR_API_KEY = os.getenv("SIMULATOR_API_KEY", "E9Y2LxT4g1hQZ7aD8nR3mWx5P0qK6pV7")
 
 # this is our helper function for moving desks other functions will call it later

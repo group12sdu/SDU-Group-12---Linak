@@ -19,7 +19,7 @@ pretty_picture_cm int
 );
 
 CREATE TABLE desks (
-desk_id SERIAL PRIMARY KEY,     
+desk_id varchar(32) PRIMARY KEY,     
 room_id int REFERENCES rooms(room_id) ON DELETE SET NULL,   
 pairing_code int,
 desk_token varchar(32) UNIQUE
