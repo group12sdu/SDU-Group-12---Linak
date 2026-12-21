@@ -31,7 +31,6 @@ class User extends Authenticatable
             'previous_desk_height' => 'integer',
         ];
     }
-
     public function isAdmin(): bool
     {
         return $this->role === 'admin';

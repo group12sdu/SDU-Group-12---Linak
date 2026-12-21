@@ -2,15 +2,13 @@
 #define HERDINGMODE_H
 
 #include <string>
-#include <cstdint>
-
+extern "C"{
+#include "./Network/example_http_client_util.h"
+}
 namespace software{
-    class HerdingMode{
-        public:
-            const std::string _name;
-            const std::uint16_t _height;
-            HerdingMode(std::string& name, std::uint16_t& height);
-            ~HerdingMode() = default;
+    struct HerdingMode{
+        const std::string name_;
+        const EXAMPLE_HTTP_REQUEST_T request_;
     };
 }
 #endif

@@ -2,7 +2,6 @@
 #define HARDWARE_CONSTANTS_H
 
 #include <cstdint>
-#include "pico/stdlib.h"
 
 namespace hardware_constants{
     

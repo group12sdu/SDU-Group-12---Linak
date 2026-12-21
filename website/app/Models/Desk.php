@@ -9,6 +9,7 @@ class Desk extends Model
     protected $fillable = [
         'building', 'floor', 'room', 'desk_number',
         'height', 'mode', 'previous_height', 'previous_mode',
+        'backend_session_secret', 'backend_paired_at',
     ];
 
     protected function casts(): array
@@ -16,6 +17,7 @@ class Desk extends Model
         return [
             'height' => 'integer',
             'previous_height' => 'integer',
+            'backend_paired_at' => 'datetime',
         ];
     }
 

@@ -26,20 +26,28 @@
                 <p class="hint">Cleaning mode is on, so desk heights are locked.</p>
             @endif
             <div class="table-wrap">
-                <table>
+                <table class="desk-management-table">
                     <thead>
                         <tr>
-                            <th>Desk ID</th><th>Building</th><th>Floor</th><th>Room</th><th>Desk</th><th>Height</th><th>Set height</th><th>Remove</th>
+                            <th>Desk</th>
+                            <th>Location</th>
+                            <th>Height</th>
+                            <th>Set height</th>
+                            <th>Remove</th>
                         </tr>
                     </thead>
                     <tbody>
                         @forelse ($desks as $desk)
                             <tr data-desk-id="{{ $desk->code }}">
                                 <td>{{ $desk->code }}</td>
-                                <td>{{ $desk->building }}</td>
-                                <td>{{ $desk->floor }}</td>
-                                <td>{{ $desk->room }}</td>
-                                <td>{{ $desk->desk_number }}</td>
+                                <td>
+                                    <span class="desk-location">
+                                        Building {{ $desk->building }},
+                                        Floor {{ $desk->floor }},
+                                        Room {{ $desk->room }},
+                                        Desk {{ $desk->desk_number }}
+                                    </span>
+                                </td>
                                 <td class="admin-desk-height">{{ $desk->height }} cm</td>
                                 <td>
                                     <form class="admin-height-form" method="POST" action="{{ route('admin.desks.update', $desk) }}">
@@ -62,7 +70,7 @@
                                 </td>
                             </tr>
                         @empty
-                            <tr><td colspan="8">No desks yet.</td></tr>
+                            <tr><td colspan="5" class="empty-state">No desks yet.</td></tr>
                         @endforelse
                     </tbody>
                 </table>

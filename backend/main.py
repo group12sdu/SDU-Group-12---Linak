@@ -1,10 +1,50 @@
 from flask import Flask, request, jsonify
+import hmac
+import os
 import models
 import services
 
+def load_environment_file():
+    environment_file = os.path.join(os.path.dirname(__file__), '.env')
+    if not os.path.isfile(environment_file):
+        return
+
+    with open(environment_file, encoding='utf-8') as file:
+        for line in file:
+            line = line.strip()
+            if not line or line.startswith('#') or '=' not in line:
+                continue
+            key, value = line.split('=', 1)
+            os.environ.setdefault(key.strip(), value.strip().strip('"\''))
 
 
+load_environment_file()
 app = Flask(__name__)
+
+
+@app.before_request
+def authorize_backend_request():
+    expected = os.getenv("DESK_BACKEND_TOKEN")
+    if not expected or request.path == "/api/health":
+        return None
+
+    supplied = request.headers.get("Authorization", "")
+    if not hmac.compare_digest(supplied, f"Bearer {expected}"):
+        return jsonify({"error": "unauthorized"}), 401
+
+    return None
+
+
+def json_body(required_fields):
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return None, (jsonify({"error": "JSON request body required"}), 400)
+
+    missing = [field for field in required_fields if field not in data]
+    if missing:
+        return None, (jsonify({"error": "missing fields", "fields": missing}), 400)
+
+    return data, None
 
 
 @app.errorhandler(Exception)
@@ -23,23 +63,32 @@ def get_desks():
 
 @app.route("/api/desks/pair", methods=["POST"])
 def pair():
-    data = request.get_json()
+    data, error = json_body(["session_secret", "pairing_code"])
+    if error:
+        return error
     req = models.PairDeskRequest(data["session_secret"], data["pairing_code"])
-    return jsonify(services.pair_desk(req)), 201
+    result = services.pair_desk(req)
+    return jsonify(result), 404 if "error" in result else 201
 
 
 @app.route("/api/desks/move", methods=["PUT"])
 def move():
-    data = request.get_json()
+    data, error = json_body(["session_secret", "target_height_cm"])
+    if error:
+        return error
     req = models.DeskMoveRequest(data["session_secret"], data["target_height_cm"])
-    return jsonify(services.move_desk(req)), 200
+    result = services.move_desk(req)
+    return jsonify(result), 404 if "error" in result else 200
 
 
 @app.route("/api/rooms/preset", methods=["POST"])
 def preset():
-    data = request.get_json()
+    data, error = json_body(["room_id", "preset"])
+    if error:
+        return error
     req = models.RoomPresetRequest(data["room_id"], data["preset"])
-    return jsonify(services.apply_room_preset(req)), 200
+    result = services.apply_room_preset(req)
+    return jsonify(result), 404 if "error" in result else 200
 
 
 @app.route("/api/users/<int:user_id>/presets", methods=["GET"])
@@ -49,9 +98,12 @@ def get_presets(user_id):
 
 @app.route("/api/users/presets", methods=["PUT"])
 def update_presets():
-    data = request.get_json()
+    data, error = json_body(["user_id", "sit_height_cm", "stand_height_cm"])
+    if error:
+        return error
     req = models.UserPresetUpdate(data["user_id"], data["sit_height_cm"], data["stand_height_cm"])
-    return jsonify(services.update_user_presets(req)), 200
+    result = services.update_user_presets(req)
+    return jsonify(result), 404 if "error" in result else 200
 
 
 @app.route("/api/desks/<int:desk_id>/state", methods=["GET"])

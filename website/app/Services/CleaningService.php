@@ -11,7 +11,7 @@ class CleaningService
 {
     public function isActive(): bool
     {
-        return CleaningSetting::current()->active;
+        return (bool) CleaningSetting::current()->active;
     }
 
     /** Raise every desk to the cleaning height and lock the app. Returns the number of desks raised. */
