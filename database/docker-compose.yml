@@ -15,6 +15,11 @@ services:
       - unidesk_pgdata:/var/lib/postgresql/data
       - ./schema.sql:/docker-entrypoint-initdb.d/01-init.sql
       - ./mock_data.sql:/docker-entrypoint-initdb.d/02-mock_data.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U group12 -d unidesk"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
   middleman-db:
     image: postgres:16-alpine
@@ -31,24 +36,18 @@ services:
       - ./middleman_schema.sql:/docker-entrypoint-initdb.d/01-init.sql
 
   migrate:
-      image: postgres:16-alpine
-      depends_on:
-        database:
-          condition: service_healthy
-      environment:
-        PGPASSWORD: thecakegroup
-      volumes:
-        - ./001_rename_presentation_preset.sql:/migration.sql:ro
-      command: >
-        sh -c "psql -h database -U group12 -d unidesk
-        -v ON_ERROR_STOP=1 -f /migration.sql"
-      restart: "no"
-
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U group12 -d unidesk"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
+    image: postgres:16-alpine
+    depends_on:
+      database:
+        condition: service_healthy
+    environment:
+      PGPASSWORD: thecakegroup
+    volumes:
+      - ./001_rename_presentation_preset.sql:/migration.sql:ro
+    command: >
+      sh -c "psql -h database -U group12 -d unidesk
+      -v ON_ERROR_STOP=1 -f /migration.sql"
+    restart: "no"
 
 volumes:
   unidesk_pgdata:

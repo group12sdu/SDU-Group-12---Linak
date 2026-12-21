@@ -2,6 +2,8 @@
 
 The Flask backend is the control plane for desk records and simulator operations. It connects to PostgreSQL and the WiFi2BLE simulator; Laravel calls it using `DESK_BACKEND_URL` and, when configured, `DESK_BACKEND_TOKEN`.
 
+The Pico firmware uses a compatibility GET request for room presets because its bundled lwIP client only supports GET. It does not send authorization headers, so `DESK_BACKEND_TOKEN` must remain unset for Pico requests until authenticated firmware requests are implemented.
+
 ## Website data ownership
 
 - PostgreSQL/backend owns physical desk IDs, room assignments, pairing records, and commands sent to the simulator.
@@ -15,6 +17,8 @@ The Flask backend is the control plane for desk records and simulator operations
 |---|---|---|
 | `GET` | `/api/desks` | List PostgreSQL desk records for simulator startup. |
 | `GET` | `/api/desks/states` | Read all live simulator states for website desk views. |
+| `POST` | `/api/rooms/preset` | Apply a room preset using a JSON body with `room_id` and `preset`. |
+| `GET` | `/api/rooms/preset?room_id=...&preset=...` | Pico compatibility route using query parameters. |
 | `POST` | `/api/desks` | Provision a desk in PostgreSQL and the simulator. Requires `desk_id`, `building`, `floor`, and `room_id`; the ID and location must agree with an existing PostgreSQL room. |
 | `DELETE` | `/api/desks/<desk_id>` | Remove the desk from PostgreSQL, pairing links, and simulator. |
 | `PUT` | `/api/desks/<desk_id>/position` | Set an admin-selected target height in centimetres. |

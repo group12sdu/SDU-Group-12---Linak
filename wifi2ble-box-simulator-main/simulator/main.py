@@ -45,6 +45,35 @@ def backend_auth_token():
                 return value.strip().strip("\\\"'")
     return None
 
+
+def synchronize_desks(desk_manager, database_desks):
+    database_desk_ids = {str(desk["desk_id"]) for desk in database_desks}
+    for desk_id in set(desk_manager.desks) - database_desk_ids:
+        desk_manager.remove_desk(desk_id)
+
+    failed_desk_ids = []
+    for desk_id in database_desk_ids:
+        if desk_id not in desk_manager.desks:
+            added = desk_manager.add_desk(
+                desk_id,
+                f"DESK {desk_id}",
+                "Desk-O-Matic Co.",
+                UserType.ACTIVE
+            )
+            if not added and desk_id not in desk_manager.desks:
+                failed_desk_ids.append(desk_id)
+
+    missing_desk_ids = database_desk_ids - set(desk_manager.desks)
+    failed_desk_ids = sorted(set(failed_desk_ids) | missing_desk_ids)
+    if failed_desk_ids:
+        raise RuntimeError(
+            "Simulator failed to synchronize database desks: "
+            + ", ".join(failed_desk_ids)
+        )
+
+    return len(database_desk_ids)
+
+
 def run(server_class=HTTPServer, handler_class=SimpleRESTServer, port=8002, use_https=False, cert_file=None, key_file=None, 
         speed=60, no_user_simulation=False, collision_chance=3, poweroff_chance=3):
     logger.info(f"Initializing DeskManager with simulation speed: {speed}, collision chance: {collision_chance}%, poweroff chance: {poweroff_chance}%")
@@ -64,20 +93,8 @@ def run(server_class=HTTPServer, handler_class=SimpleRESTServer, port=8002, use_
             database_desks = json.loads(response.read().decode("utf-8"))
 
         logger.info(f"Received {len(database_desks)} desks from backend.")
-
-        database_desk_ids = {str(desk["desk_id"]) for desk in database_desks}
-        for desk_id in set(desk_manager.desks) - database_desk_ids:
-            desk_manager.remove_desk(desk_id)
-
-        for desk_id in database_desk_ids:
-            desk_manager.add_desk(
-                desk_id,
-                f"DESK {desk_id}",
-                "Desk-O-Matic Co.",
-                UserType.ACTIVE
-            )
-
-        logger.info(f"Synchronized {len(database_desk_ids)} database desks with simulator.")
+        synchronized_count = synchronize_desks(desk_manager, database_desks)
+        logger.info(f"Synchronized {synchronized_count} database desks with simulator.")
 
     except Exception as e:
         logger.error(f"Failed to load desks from backend: {e}")
@@ -134,26 +151,26 @@ if __name__ == "__main__":
     parser.add_argument("--desk-collision-chance", type=int, default=3, help="Collision probability in percent (default: 3)")
     parser.add_argument("--desk-poweroff-chance", type=int, default=3, help="Chance in percent that a powered-on desk will power off on each check (default: 3)")
 
-args = parser.parse_args()
+    args = parser.parse_args()
 
-setup_logging(args.log_level)
+    setup_logging(args.log_level)
 
-logger.info("Starting server with the following configuration:")
-logger.info(f"Port: {args.port}")
-logger.info(f"HTTPS: {'Enabled' if args.https else 'Disabled'}")
-if args.https:
-    logger.info(f"Certificate file: {args.certfile}")
-    logger.info(f"Key file: {args.keyfile}")
-logger.info(f"Simulation speed: {args.speed}")
-logger.info(f"Logging level: {args.log_level}")
+    logger.info("Starting server with the following configuration:")
+    logger.info(f"Port: {args.port}")
+    logger.info(f"HTTPS: {'Enabled' if args.https else 'Disabled'}")
+    if args.https:
+        logger.info(f"Certificate file: {args.certfile}")
+        logger.info(f"Key file: {args.keyfile}")
+    logger.info(f"Simulation speed: {args.speed}")
+    logger.info(f"Logging level: {args.log_level}")
 
-run(
-    port=args.port,
-    use_https=args.https,
-    cert_file=args.certfile,
-    key_file=args.keyfile,   
-    speed=args.speed,
-    no_user_simulation=args.no_user_simulation,
-    collision_chance=args.desk_collision_chance,
-    poweroff_chance=args.desk_poweroff_chance,
-)
+    run(
+        port=args.port,
+        use_https=args.https,
+        cert_file=args.certfile,
+        key_file=args.keyfile,
+        speed=args.speed,
+        no_user_simulation=args.no_user_simulation,
+        collision_chance=args.desk_collision_chance,
+        poweroff_chance=args.desk_poweroff_chance,
+    )

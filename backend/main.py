@@ -136,11 +136,19 @@ def move():
     return jsonify(result), 404 if "error" in result else 200
 
 
-@app.route("/api/rooms/preset", methods=["POST"])
+@app.route("/api/rooms/preset", methods=["GET", "POST"])
 def preset():
-    data, error = json_body(["room_id", "preset"])
-    if error:
-        return error
+    if request.method == "GET":
+        data = request.args
+        if "room_id" not in data or "preset" not in data:
+            return jsonify({"error": "missing fields", "fields": [
+                field for field in ("room_id", "preset") if field not in data
+            ]}), 400
+    else:
+        data, error = json_body(["room_id", "preset"])
+        if error:
+            return error
+
     req = models.RoomPresetRequest(data["room_id"], data["preset"])
     result = services.apply_room_preset(req)
     return jsonify(result), 404 if "error" in result else 200

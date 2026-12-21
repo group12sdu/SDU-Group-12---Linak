@@ -71,6 +71,13 @@ def wait_for_databases(docker):
     raise RuntimeError("PostgreSQL databases did not become ready within 120 seconds.")
 
 
+def run_database_migration(docker):
+    run_command([
+        docker, "compose", "-f", str(COMPOSE_FILE), "run", "--rm", "migrate",
+    ])
+    print("Database migrations are complete.")
+
+
 def check_process(process, name):
     return_code = process.poll()
     if return_code is not None:
@@ -152,8 +159,12 @@ def main():
         start_docker_desktop(docker)
 
     print("Starting PostgreSQL containers...")
-    run_command([docker, "compose", "-f", str(COMPOSE_FILE), "up", "-d", "--build"])
+    run_command([
+        docker, "compose", "-f", str(COMPOSE_FILE), "up", "-d", "--build",
+        "database", "middleman-db",
+    ])
     wait_for_databases(docker)
+    run_database_migration(docker)
 
     website_database = ROOT / "website" / "database" / "database.sqlite"
     fresh_database = not website_database.exists() or website_database.stat().st_size == 0
@@ -177,7 +188,11 @@ def main():
 
     simulator = start_process(
         "WiFi2BLE simulator",
-        [sys.executable, "-u", "main.py", "--port", "8002"],
+        [
+            sys.executable, "-u", "main.py", "--port", "8002",
+            "--no-user-simulation", "--desk-collision-chance", "0",
+            "--desk-poweroff-chance", "0",
+        ],
         cwd=ROOT / "wifi2ble-box-simulator-main" / "simulator",
     )
     wait_for_port("127.0.0.1", 8002, simulator, "WiFi2BLE simulator")

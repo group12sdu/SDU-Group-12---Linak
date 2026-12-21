@@ -250,6 +250,9 @@ class DeskManager:
             state["poweroff_chance"] = self.poweroff_chance
             state["cleaning_previous_positions"] = self.cleaning_previous_positions
             state["cleaning_target_position_mm"] = self.cleaning_target_position_mm
+        state_directory = os.path.dirname(self.STATE_FILE)
+        if state_directory:
+            os.makedirs(state_directory, exist_ok=True)
         with open(self.STATE_FILE, "w") as f:
             json.dump(state, f)
         logger.info(f"Desk Manager state saved to {self.STATE_FILE}.")
@@ -262,8 +265,6 @@ class DeskManager:
                     data = json.load(f)
                     self.current_time_s = data.get("current_time_s", 43200)
                     self.simulation_speed = data.get("simulation_speed", self.simulation_speed)
-                    self.collision_chance = data.get("collision_chance", self.collision_chance)
-                    self.poweroff_chance = data.get("poweroff_chance", self.poweroff_chance)
                     self.cleaning_previous_positions = data.get("cleaning_previous_positions", {})
                     self.cleaning_target_position_mm = data.get("cleaning_target_position_mm")
                     for desk_id, saved_data in data.items():
