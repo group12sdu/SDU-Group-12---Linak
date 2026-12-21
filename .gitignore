@@ -59,6 +59,9 @@ venv/
 .pytest_cache/
 
 # Laravel / Node (website)
+/vendor/
+/bootstrap/cache/*.php
+/storage/framework/views/*.php
 website/vendor/
 website/node_modules/
 website/.env
