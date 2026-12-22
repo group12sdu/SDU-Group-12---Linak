@@ -1,28 +1,106 @@
+% !TEX root = ../main.tex
 \chapter{Requirements}
 \label{chap:requirements}
 
-[Lists the functional and non-functional requirements for the project, clearly stating what the system, application, or solution is expected to achieve.]
+This chapter outlines the identified project risks alongside their mitigation strategies, followed by the business objectives and MoSCoW-prioritised functional and non-functional requirements established for the uniDesk system.
 
-\begin{table}[htbp]
+\section{Risk Analysis}
+\label{sec:risk_analysis}
+
+\begin{table}[H]
 \centering
-\caption{An example table}
-\label{tab:example_table}
-\begin{tabular}{ccc}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}p{0.9cm}p{2.6cm}p{3.6cm}p{6.5cm}@{}}
 \toprule
-\textbf{Feature / ID} & \textbf{Description} & \textbf{Status} \\
+\textbf{Risk} & \textbf{Category} & \textbf{Risk \& Description} & \textbf{Solutions \& Mitigations} \\
 \midrule
-X & X & X \\
-X & X & X \\
-X & X & X \\
+R1 & Hardware & Limited access to physical LINAK desks & Use the Python~3 WiFi2BLE simulator for daily development and testing; reserve physical desks for final end-to-end testing and certain milestones reached during the development. \\
+R2 & Software / Connectivity & Connection instability & Make the system architecture so that it can operate autonomously during disruptions using local caching and retrying. \\
+R3 & Software / Hardware & Memory leaks or hardware constraints & Conduct continuous testing and code reviews to detect memory leaks early, following coding conventions. \\
+R4 & Data / Architecture & Ineffective data scheme or loss of data & Enforce strict architectural hierarchy (company -- building -- floor -- room -- desk) through thorough planning and perform frequent data backups. \\
+R5 & Teamwork & Unequal or inefficient task distribution & Draft a well-written project agreement, hold 1--2 weekly Scrum meetings, track all tasks in Jira, and ensure early escalation of issues. \\
+R6 & Scope & Uncontrolled growth of the requirements list & Implement strict task prioritisation -- focus firstly on the MVP functions, adding additional features only after testing and review. \\
+R7 & Ethics \& Privacy & Employee pushback against monitoring and leaderboard shaming & Aggregate leaderboard statistics anonymously, keep personal telemetry private to the user, and allow opting out of competitive features. \\
+R8 & Security & Unauthorized desk control or privilege escalation across permission tiers & This issue can be solved by token-based API authentication when accessing a desk. Every control is validated by the backend against the user's role before forwarding to the WiFi2BLE interface. \\
 \bottomrule
 \end{tabular}
+\caption{Project risk analysis and mitigation strategies}
+\label{tab:risk_analysis}
 \end{table}
 
-\section{[Sub-section]}
-\label{sec:requirements_subsection}
-[Lorem ipsum]
+\section{System Requirements}
+\label{sec:system_requirements}
 
-\subsection{[Sub-sub-section]}
-\label{subsec:requirements_subsubsection}
-[Lorem ipsum]
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}p{4.2cm}p{10.0cm}@{}}
+\toprule
+\textbf{Category} & \textbf{Objective / Requirement} \\
+\midrule
+Business Objective & Workplace wellbeing, accessibility and customisation improvement \\
+Business Objective & Enhanced management of the workplace \\
+Business Objective & Encouragement of healthy habits \\
+\midrule
+High-Level Requirement & Desk height preset selection and editing software \\
+High-Level Requirement & Cleaning preset -- automatic desk height adjustment for cleaning \\
+High-Level Requirement & Presentation preset -- automatic desk height adjustment at the end of the day \\
+High-Level Requirement & Website for editing presets \\
+High-Level Requirement & User habits tracking \\
+\bottomrule
+\end{tabular}
+\caption{Business objectives and high-level system requirements}
+\label{tab:high_level_requirements}
+\end{table}
 
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.22}
+\begin{tabular}{@{}p{1.2cm}p{2.7cm}p{9.9cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Type} & \textbf{Requirement Description} \\
+\midrule
+FR1 & Functional & The system shall provide remote elevation adjustment capabilities through the software interface. \\
+FR2 & Functional & The system shall allow users to establish custom height configurations for specific desks. \\
+FR3 & Functional & All saved configurations shall remain stored and accessible for activation whenever needed. \\
+FR4 & Functional & The system shall enable users to modify or remove their existing height configurations. \\
+FR5 & Functional & The system must determine whether the table is in a seated or standing orientation based on real-time elevation parameters. \\
+FR6 & Functional & The embedded controller shall monitor signals from peripherals and respond to detected events by executing the corresponding control action and communicating the resulting state to the system. \\
+FR7 & Functional & The system must support multiple levels -- buildings, floors, rooms, desks and their specific presets. \\
+\midrule
+NFR1 & Non-Functional & The embedded controller component must operate within the hardware bounds of a Raspberry Pi Pico board, using hardware interrupts alongside standard communication protocols for peripherals. \\
+NFR2 & Non-Functional & The user interface for configuration management must be constructed as a browser-based application. \\
+NFR3 & Non-Functional & The complete software stack and database schema must accommodate an organizational structure (company -- building -- floor -- room -- desk). \\
+NFR4 & Non-Functional & The application must implement structured permission tiers, separating general staff capabilities from administrative controls. \\
+NFR5 & Non-Functional & The distributed platform must process concurrent telemetry streams for a facility consisting of 1 building with 3 floors, 4 rooms per floor, and 16 units per room without data loss. \\
+\bottomrule
+\end{tabular}
+\caption{Must-Have functional and non-functional requirements (Core MVP)}
+\label{tab:must_have_requirements}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}p{1.2cm}p{2.7cm}p{9.9cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Priority} & \textbf{Requirement Description} \\
+\midrule
+FR8 & Should Have & The system should feature an automated maintenance routine that raises designated workstations at specified times. \\
+FR9 & Should Have & The system should track and store total elapsed duration spent in seated versus standing positions. \\
+FR10 & Should Have & The system should allow users to review their historical usage metrics via the online portal. \\
+FR11 & Should Have & The system should issue notifications when an individual exceeds a defined duration of uninterrupted sitting. \\
+FR12 & Should Have & The system should grant users full control to toggle posture alerts on or off. \\
+\midrule
+FR13 & Could Have & The system could present an organizational standing benchmark across teams, designed strictly as an opt-in, anonymized module to protect user privacy. \\
+\bottomrule
+\end{tabular}
+\caption{Should-Have and Could-Have requirements}
+\label{tab:should_could_requirements}
+\end{table}
+
+\noindent\textit{Note:} The tables above reflect the project proposal, as they were made during the planning phase. Certain architectural refinements were made throughout the project development. Those are discussed in Section~\ref{sec:summary}.

@@ -1,13 +1,40 @@
+% !TEX root = ../main.tex
 \chapter{Conclusion}
 \label{chap:conclusion}
 
-[Summarizes the outcomes of the project, lessons learned, and areas for future improvement or further study. It may also reflect on how well the objectives were achieved.]
-
 \section{Summary}
 \label{sec:summary}
-[Lorem ipsum]
+
+The main goal of this semester project was to design and develop a system that manages height-adjustable desks from LINAK, allowing employees to easily switch between sitting and standing modes using personalised presets. It would also allow mass adjustment of all desks within a room or building for cleaning staff and building managers. The project interconnected the backend with the database layer, a web application as well as a physical controller based on a Raspberry Pi Pico W.
+
+The web part of the application was fully completed and verified with both manual and automated tests. No errors or other unexpected issues occurred during the MVP testing. System administrators and basic employees see a different UI with different role-based permissions. Regular employees are allowed to adjust their presets, pair the desk and control its height while system administrators can easily manage desks across rooms and floors, add or remove employees and schedule cleaning modes. The website communicates with the Flask backend through HTTP using token authentication, which allows the system to be consistent and secure in terms of desk state and operational data stored both in the web application and PostgreSQL databases.
+
+A very important part of the group's solution is the design of the database architecture, which was developed with an emphasis on separating user details and their data from hardware identifiers. Using two distinct databases in PostgreSQL makes it possible to store employees' preferences separately from their desk ID, which lowers the risk of inappropriate tracking of users by the staff. Although the initial requirements in the project proposal included multiple buildings or companies, during the development it was decided to change the implementation. In today's age of rising cyberattacks the team came to a conclusion that isolating deployments to separate buildings ensures that a potential data leak will not compromise any other buildings or companies. Within the database, the current layout supports rooms and individual desks. The floor is marked directly in the desk ID, since the desk naming convention is as follows: \texttt{B1-F1-R101-D1} (Building 1, Floor 1, Room 101, Desk 1). Therefore, the system clearly covers the required size of a building, with three floors, four rooms per floor and sixteen desks in each room.
+
+The embedded part of the project was built using a Raspberry Pi Pico W, is fully functional, and can connect to Wi-Fi and communicate with the backend using the HTTP protocol. It can launch room presets such as \texttt{cleaning\_up} mode for cleaning under the desks, \texttt{cleaning\_down} mode for cleaning the desk itself and a so-called ``\texttt{presentation}'' mode which aligns all the desks to a normal height. The team managed to achieve the basic goals and develop a functional system base that can be built on in future sprints.
 
 \section{Future Work}
 \label{sec:future_work}
-[Lorem ipsum]
 
+Although the basic functionality of the system is complete, there are still some requirements and other ideas from the planning phase of the project that were not implemented due to time constraints of the semester, the group's busy work schedule and collaboration friction that is described below. The team, based on the MoSCoW requirements list, decided to prioritise ``must have'' over ``should have'' and ``could have'' requirements in order to ensure a fully functional and well-tested MVP and to prevent scope creep.
+
+The first area that could be enhanced would be deployment and testing of the application on LINAK desks with a physical WiFi2BLE module instead of only the WiFi2BLE simulator. The current architecture is prepared for communication through WiFi2BLE and is connected to the backend, so in the next phase the team can focus on a physical connection within a building, checking the reliability of processing real telemetry data flow, improving network transmission in an environment with multiple networks and desks, as well as testing and continually improving long-term use.
+
+The next step would be to implement secure and anonymous tracking of users' real sitting and standing habits and data analysis in order to motivate employees to improve their health. The system would measure and save elapsed sitting and standing times and would present users with simple graphs -- daily, weekly and monthly activity. There would also be an opt-in option for notifications in case of prolonged sitting periods and an anonymised standing benchmark across teams. These analytical functions would directly support the health objectives of the project, which were kept in mind throughout the entire development even though the team was unable to achieve those due to the aforementioned challenges.
+
+As of right now, the Pico board communicates with the backend using an unencrypted HTTP connection and the endpoint \texttt{/api/rooms/preset} does not require a token. Therefore, technically, anyone connected to the same Wi-Fi network could send requests and move desks in the room. In production, the project would switch to a more secure HTTPS protocol and a custom API key for each Pico controller.
+
+Another area for improvement is in the embedded element itself. The cleaning modes are currently hardcoded on the Pico software, which makes it hard and unscalable to add new modes. A good solution could be to sync the modes from the database and make Pico call the backend which would sync target heights in the database and move the desks.
+
+From the user's point of view, the web application is currently fully usable and easy to navigate; however, the design could be improved and modernised, especially for admins managing multiple desks. There is also a possibility of adding a new option on the website, where administrators could create custom room/building presets.
+
+In the MVP version, the PostgreSQL database and Flask API already provide \texttt{users} and \texttt{user\_presets} endpoints. However, the Laravel frontend currently stores accounts and personal presets in its own SQLite database. Therefore, to ensure full data synchronisation and consolidation, the team should unify the storage through the backend API.
+
+\section{Collaboration}
+\label{sec:collaboration}
+
+During the semester, the team organised the work using iterative development supported by branching in Git and a Jira board. The distribution of responsibilities within the team for the main modules -- database, backend, web app and embedded part -- allowed concurrent development across multiple areas.
+
+However, the team encountered several practical problems in collaboration. Different work schedules and priorities sometimes caused issues with planning meetings and distributing work. Some members relatively often missed meetings that had been scheduled in advance for various reasons -- missed communications, poor time management or not attending without prior notice. This friction caused delays and slowed the development of interdependent tasks, which required the redistribution of tasks and responsibilities in order to meet MVP requirements. It also reduced motivation within the group and it directly contributed to the reason why the team did not finish secondary tasks. In addition, toward the end of the project, it became apparent that the team's branching strategy was not ideal; although using separate branches per feature was better than having no branching strategy at all, keeping branches isolated for too long without periodic pull requests led to merge conflicts and folder structure issues. The team tried to counter these issues with a new, stricter set of rules; unfortunately, these did not help, and there was no time left to address the problems effectively during this phase of the project as the deadline approached.
+
+Although facing multiple issues, the team still managed, through continuous work and mutual support, to finish the MVP and deliver a polished, well-tested product, albeit with fewer features. In future projects, stricter rule enforcement, more frequent pull requests with code reviews and earlier escalation of recurring problems to the supervisor should be implemented.
