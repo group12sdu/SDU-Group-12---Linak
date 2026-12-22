@@ -53,7 +53,13 @@
 
         <article class="employee-list-card">
             <h2>All employees</h2>
-            @if ($employees->isEmpty())
+            @if ($databaseError)
+                <div class="notification notification-error" role="alert" data-sticky>
+                    <span class="notification-icon" aria-hidden="true">&#10005;</span>
+                    <span class="notification-text">{{ $databaseError }}</span>
+                </div>
+            @endif
+            @if (! $databaseError && $employees->isEmpty())
                 <p class="empty-state">No employees have been added yet.</p>
             @endif
             <div class="table-wrap">

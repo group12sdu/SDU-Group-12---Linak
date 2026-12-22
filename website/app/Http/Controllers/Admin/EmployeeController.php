@@ -4,24 +4,39 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class EmployeeController extends Controller
 {
     public function index(Request $request)
     {
-        return view('admin.employees', [
-            'employees' => User::orderBy('id')->get(),
-            'editing' => $request->filled('edit') ? User::find($request->query('edit')) : null,
-        ]);
+        try {
+            $employees = User::orderBy('id')->get();
+            $editing = $request->filled('edit') ? User::find($request->query('edit')) : null;
+            $databaseError = null;
+        } catch (QueryException $exception) {
+            Log::error('Could not load employee data.', ['exception' => $exception]);
+            $employees = collect();
+            $editing = null;
+            $databaseError = 'Employee data could not be loaded from the website database. Check the database connection and migrations.';
+        }
+
+        return view('admin.employees', compact('employees', 'editing', 'databaseError'));
     }
 
     public function store(Request $request): RedirectResponse
     {
-        $data = $this->validated($request, passwordRequired: true);
-        $user = User::create($data);
+        try {
+            $data = $this->validated($request, passwordRequired: true);
+            $user = User::create($data);
+        } catch (QueryException $exception) {
+            return $this->databaseError($request, $exception, 'added');
+        }
 
         return redirect()->route('admin.employees.index')
             ->with('toast', ['success', "Employee {$user->name} added."]);
@@ -29,17 +44,20 @@ class EmployeeController extends Controller
 
     public function update(Request $request, User $employee): RedirectResponse
     {
-        $data = $this->validated($request, passwordRequired: false, ignore: $employee);
+        try {
+            $data = $this->validated($request, passwordRequired: false, ignore: $employee);
 
-        if (empty($data['password'])) {
-            unset($data['password']); // keep the old one
-        }
-        // Don't let an admin demote themselves out of the app.
-        if ($employee->is($request->user()) && ($data['role'] ?? 'admin') !== 'admin') {
-            return back()->with('toast', ['error', 'You cannot remove your own admin role.']);
-        }
+            if (empty($data['password'])) {
+                unset($data['password']);
+            }
+            if ($employee->is($request->user()) && ($data['role'] ?? 'admin') !== 'admin') {
+                return back()->with('toast', ['error', 'You cannot remove your own admin role.']);
+            }
 
-        $employee->update($data);
+            $employee->update($data);
+        } catch (QueryException $exception) {
+            return $this->databaseError($request, $exception, 'updated');
+        }
 
         return redirect()->route('admin.employees.index')
             ->with('toast', ['success', "Employee {$employee->name} updated."]);
@@ -52,7 +70,11 @@ class EmployeeController extends Controller
         }
 
         $name = $employee->name;
-        $employee->delete();
+        try {
+            $employee->delete();
+        } catch (QueryException $exception) {
+            return $this->databaseError($request, $exception, 'deleted');
+        }
 
         return back()->with('toast', ['warning', "Employee {$name} deleted."]);
     }
@@ -75,9 +97,20 @@ class EmployeeController extends Controller
         $standing = $data['standing_height'] ?? null;
         $sitting = $data['sitting_height'] ?? null;
         if ($standing !== null && $sitting !== null && (int) $standing <= (int) $sitting) {
-            abort(back()->withInput()->with('toast', ['error', 'The standing height must be higher than the sitting height.']));
+            throw ValidationException::withMessages([
+                'standing_height' => 'The standing height must be higher than the sitting height.',
+            ]);
         }
 
         return $data;
+    }
+
+    private function databaseError(Request $request, QueryException $exception, string $operation): RedirectResponse
+    {
+        Log::error("Could not {$operation} employee.", ['exception' => $exception]);
+
+        return back()
+            ->withInput($request->except('password'))
+            ->with('toast', ['error', "Employee could not be {$operation} because the website database could not complete the change."]);
     }
 }

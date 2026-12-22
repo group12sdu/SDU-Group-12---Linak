@@ -36,6 +36,11 @@ test('an admin can create an employee', function () {
         'standing_height' => 112,
         'sitting_height' => 74,
     ]);
+
+    $this->get('/admin/employees')
+        ->assertOk()
+        ->assertSee('New Employee')
+        ->assertSee('new-employee');
 });
 
 test('an admin can update an employee without changing the password', function () {
@@ -108,6 +113,7 @@ test('employee heights must have standing higher than sitting', function () {
     $this->actingAs(makeEmployeeManagementAdmin());
 
     $this->from('/admin/employees')
+        ->followingRedirects()
         ->post('/admin/employees', [
             'name' => 'Invalid Heights',
             'username' => 'invalid-heights',
@@ -116,8 +122,8 @@ test('employee heights must have standing higher than sitting', function () {
             'standing_height' => 70,
             'sitting_height' => 80,
         ])
-        ->assertRedirect('/admin/employees')
-        ->assertSessionHas('toast.0', 'error');
+        ->assertOk()
+        ->assertSee('The standing height must be higher than the sitting height.');
 
     $this->assertDatabaseMissing('users', ['username' => 'invalid-heights']);
 });
