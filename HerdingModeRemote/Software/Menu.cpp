@@ -4,7 +4,6 @@
 #include <cmath>
 #include <vector>
 #include "pico/stdlib.h"
-#include "hardware/sync.h"
 extern "C"{
 #include "./Network/example_http_client_util.h"
 }
@@ -66,9 +65,8 @@ void sw::Menu::ShowOptions() const{
 }
 
 void sw::Menu::Select(nw::WifiModule& wifi_module) const{
-    auto pending_interrupts = save_and_disable_interrupts();
     const std::size_t selection{GetSelection()};
-    if (wifi_module.CheckConnection()){
+    if (wifi_module.Connect()){
         hw::Buzzer::Good();
         EXAMPLE_HTTP_REQUEST_T request = options_[selection].request_;
         if(wifi_module.SendRequest(request)){
@@ -78,6 +76,5 @@ void sw::Menu::Select(nw::WifiModule& wifi_module) const{
         else{hw::Buzzer::Bad();}
     }
     else{hw::Buzzer::Bad();}
-    restore_interrupts(pending_interrupts);
     return;
 }
