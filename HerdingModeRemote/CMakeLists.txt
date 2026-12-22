@@ -40,6 +40,7 @@ add_executable(HerdingModeRemote HerdingModeRemote.cpp
                 ./Software/RequestInitializer.cpp
                 ./Hardware/button.cpp
                 ./Hardware/buzzer.cpp
+                ./Hardware/led.cpp
                 ./Hardware/potentiometer.cpp
                 ./Hardware/i2c_bus.cpp
                 ./Hardware/display.cpp

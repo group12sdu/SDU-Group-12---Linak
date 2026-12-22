@@ -37,6 +37,7 @@ void hw::button_isr(uint gpio, std::uint32_t events){
     {pending = true;}
     
     std::cout << "button pressed";
+    //toggle led here
     return;
 }   
 
@@ -44,16 +45,16 @@ int main()
 {
     stdio_init_all();
     
-    hw::Button();
-    hw::Buzzer();
-    hw::Display();
-    hw::Potentiometer();
+    hw::Button{};
+    hw::Buzzer{};
+    hw::Display{};
+    //add led here
+    hw::Potentiometer{};
     
     EXAMPLE_HTTP_REQUEST_T cleaning_up_req{};
     EXAMPLE_HTTP_REQUEST_T cleaning_down_req{};
     EXAMPLE_HTTP_REQUEST_T presentation_req{};
 
-    // Each request gets its own URL storage
     std::string cleaning_up_url;
     std::string cleaning_down_url;
     std::string presentation_url;
@@ -96,6 +97,8 @@ int main()
             hw::Display::show();
             menu.Select(wifi_module);
             pending = false;
+            //probably sleep for like 100-200ms, because otherwise the led will flash too fast
+            //toggle led here
             continue;
         }
         sleep_ms(200);
