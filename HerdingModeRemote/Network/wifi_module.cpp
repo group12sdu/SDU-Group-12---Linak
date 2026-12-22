@@ -37,7 +37,6 @@ bool network::WifiModule::Connect() const{ //returns true if connection is succe
 
 bool network::WifiModule::SendRequest(EXAMPLE_HTTP_REQUEST_T& request) const{
     const int result {http_client_request_sync(cyw43_arch_async_context(), &request)};
-    altcp_tls_free_config(request.tls_config);
     if (result == 0){return true;}
     return false;
 }

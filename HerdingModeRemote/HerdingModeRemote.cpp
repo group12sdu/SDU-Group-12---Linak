@@ -87,6 +87,10 @@ int main()
     };
     
     nw::WifiModule wifi_module{};
+    if(wifi_module.Connect())
+    {hw::Buzzer::Good();}
+    else
+    {hw::Buzzer::Bad();}
 
     sw::Menu menu(modes);
 
