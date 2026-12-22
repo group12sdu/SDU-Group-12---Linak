@@ -28,10 +28,6 @@ sw::Menu::Menu(std::vector<HerdingMode>& options)
     : options_{options}
 {
     if (++count > 1){std::cout << "Why are you doing this?\n";}
-    hw::Buzzer{};
-    hw::Potentiometer{};
-    hw::Button{};
-    hw::Display{};
     hw::Display::clear();
     hw::Display::show();
     if (options.size() > 16){
