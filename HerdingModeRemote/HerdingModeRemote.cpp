@@ -37,7 +37,7 @@ void hw::button_isr(uint gpio, std::uint32_t events){
     if(!pending)
     {pending = true;}
     
-    std::cout << "button pressed";
+    std::cout << "button pressed\n";
     return;
 }   
 
@@ -81,16 +81,16 @@ int main()
     );
     
     std::vector<sw::HerdingMode> modes{
-        {"cleaning_up", cleaning_up_req}, 
-        {"cleaning_down", cleaning_down_req}, 
-        {"presentation", presentation_req}
+        {"cleaning_up", cleaning_up_req, "Cleaning H"}, 
+        {"cleaning_down", cleaning_down_req, "Cleaning L"}, 
+        {"presentation", presentation_req, "Presentation"}
     };
     
     nw::WifiModule wifi_module{};
     if(wifi_module.Connect())
-    {hw::Feedback::Good();}
+    {hw::Feedback::Good(); std::cout << "Connected to the network\n";}
     else
-    {hw::Feedback::Bad();}
+    {hw::Feedback::Bad(); std::cout << "Failed Connection to the network\n";}
 
     sw::Menu menu(modes);
 

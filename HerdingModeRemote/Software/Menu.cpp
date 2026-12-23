@@ -29,7 +29,7 @@ sw::Menu::Menu(std::vector<HerdingMode>& options)
     hw::Display::clear();
     hw::Display::show();
     if (options.size() > 16){
-        std::cout << "too many options";
+        std::cout << "too many options\n";
         return;
     }
 }
@@ -51,7 +51,7 @@ void sw::Menu::ShowOptions() const{
         page = i/2;
         column = (i%2)*64;
 
-        hw::Display::draw_text(column, page, options_[i].name_);
+        hw::Display::draw_text(column, page, options_[i].displayed_name_);
         if (i == GetSelection()){
             HighlightSelection(column, page);
         }
@@ -66,14 +66,16 @@ void sw::Menu::ShowOptions() const{
 void sw::Menu::Select(nw::WifiModule& wifi_module) const{
     const std::size_t selection{GetSelection()};
     if (wifi_module.Connect()){
+        std::cout << "Connection stable\n";
         hw::Buzzer::Good();
         EXAMPLE_HTTP_REQUEST_T request = options_[selection].request_;
         if(wifi_module.SendRequest(request)){
             sleep_ms(50);
+            std::cout << "Request successful\n";
             hw::Buzzer::Good();
         }
-        else{hw::Buzzer::Bad();}
+        else{hw::Buzzer::Bad(); std::cout << "Request sucked\n";}
     }
-    else{hw::Buzzer::Bad();}
+    else{hw::Buzzer::Bad(); std::cout << "Connection was lost\n";}
     return;
 }
