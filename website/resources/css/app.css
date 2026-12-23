@@ -5,7 +5,6 @@
 
 .shared-desk-table {
     width: 100%;
-    min-width: 1100px;
 }
 
 .shared-desk-table th,
@@ -57,7 +56,7 @@
     border: 0;
 }
 
-.pairing-code-input {
+input.pairing-code-input {
     width: 130px;
 }
 

@@ -32,8 +32,16 @@
                     @php $value = $user->preset($kind); @endphp
                     <div class="preset-card" data-preset="{{ $kind }}">
                         <h3>{{ ucfirst($kind) }}</h3>
-                        <p class="preset-value">{{ $value === null ? 'Not set' : $value.' cm' }}</p>
-                        <p class="current-user-name">{{ $user->name }}</p>
+                        <form method="POST" action="{{ route('presets.update', $kind) }}" style="margin: 12px 0;">
+                            @csrf
+                            @method('PUT')
+                            <input type="number" id="{{ $kind }}-input" name="height" data-autosubmit
+                                   min="{{ \App\Models\User::MIN_HEIGHT }}" max="{{ \App\Models\User::MAX_HEIGHT }}" step="1"
+                                   value="{{ $value }}" placeholder="--"
+                                   aria-label="{{ ucfirst($kind) }} height (cm)"
+                                   style="border: none; background: transparent; padding: 0; width: 110px; font-size: 2.3rem; font-weight: 800; color: #14283f;" />
+                            <span style="font-size: 2.3rem; font-weight: 800; color: #14283f;">cm</span>
+                        </form>
 
                         <div class="preset-view actions">
                             <form method="POST" action="{{ route('my-desk.use') }}">
@@ -45,7 +53,6 @@
                                     Use {{ $kind }} height
                                 </button>
                             </form>
-                            <button type="button" class="preset-edit">{{ $value === null ? 'Set' : 'Edit' }}</button>
                             @if ($value !== null)
                                 <form method="POST" action="{{ route('presets.destroy', $kind) }}"
                                       data-confirm="Delete your {{ $kind }} preset?">
@@ -55,19 +62,6 @@
                                 </form>
                             @endif
                         </div>
-
-                        <form class="preset-editor" method="POST" action="{{ route('presets.update', $kind) }}" hidden>
-                            @csrf
-                            @method('PUT')
-                            <label for="{{ $kind }}-input">{{ ucfirst($kind) }} height (cm)</label>
-                            <input type="number" id="{{ $kind }}-input" name="height" class="preset-input"
-                                   min="{{ \App\Models\User::MIN_HEIGHT }}" max="{{ \App\Models\User::MAX_HEIGHT }}" step="1"
-                                   value="{{ $value }}" />
-                            <div class="actions">
-                                <button type="submit" class="primary">Save</button>
-                                <button type="button" class="preset-cancel">Cancel</button>
-                            </div>
-                        </form>
                     </div>
                 @endforeach
             </div>
@@ -83,12 +77,12 @@
                 <table class="shared-desk-table">
                     <thead>
                         <tr>
-                            <th>Desk</th><th>Location</th><th>Height</th><th>Pair</th><th>Move to</th>
+                            <th>Desk</th><th>Location</th><th>Height</th><th>Pair</th>
                         </tr>
                     </thead>
                     <tbody>
                         @forelse ($desks as $desk)
-                            <tr data-desk-id="{{ $desk->code }}">
+                            <tr data-desk-id="{{ $desk->code }}" @style(['opacity: 0.4' => ($pairedDeskId && $pairedDeskId !== $desk->id) || ($desk->paired_user_id && $desk->paired_user_id !== $user->id)])>
                                 <td><strong>{{ $desk->code }}</strong></td>
                                 <td class="desk-location">
                                     Building {{ $desk->building }},
@@ -102,13 +96,15 @@
                                     <span @class(['desk-mode', 'is-standing' => $desk->mode === 'Standing', 'is-cleaning' => $desk->mode === 'Cleaning'])>{{ ($liveState['availability'] ?? null) === 'powered_off' ? 'Powered off' : ($liveState['status'] ?? $desk->mode) }}</span>
                                 </td>
                                 <td>
-                                    @if ($desk->backend_paired_at || $pairedDeskId === $desk->id)
+                                    @if ($desk->paired_user_id === $user->id)
                                         <span class="desk-mode is-standing">Paired</span>
                                         <form method="POST" action="{{ route('desks.unpair', $desk) }}">
                                             @csrf
                                             <button type="submit">Unpair</button>
                                         </form>
-                                    @else
+                                    @elseif ($desk->paired_user_id)
+                                        <span class="desk-mode is-cleaning">In use</span>
+                                    @elseif (! $pairedDeskId)
                                         <form method="POST" action="{{ route('desks.pair', $desk) }}" class="actions pairing-form">
                                             @csrf
                                             <label class="sr-only" for="pairing-code-{{ $desk->id }}">Pairing code for {{ $desk->code }}</label>
@@ -117,22 +113,9 @@
                                         </form>
                                     @endif
                                 </td>
-                                <td>
-                                    @foreach (\App\Models\User::KINDS as $kind)
-                                        <form method="POST" action="{{ route('desks.move', $desk) }}">
-                                            @csrf
-                                            <input type="hidden" name="kind" value="{{ $kind }}" />
-                                            <button type="submit" class="desk-{{ $kind }}"
-                                                    @disabled($locked || $user->preset($kind) === null)
-                                                    title="{{ $locked ? 'Desks are locked during cleaning mode' : ($user->preset($kind) === null ? 'Set a '.$kind.' height first' : '') }}">
-                                                {{ ucfirst($kind) }}
-                                            </button>
-                                        </form>
-                                    @endforeach
-                                </td>
                             </tr>
                         @empty
-                            <tr><td colspan="5" class="empty-state">No desks yet.</td></tr>
+                            <tr><td colspan="4" class="empty-state">No desks yet.</td></tr>
                         @endforelse
                     </tbody>
                 </table>

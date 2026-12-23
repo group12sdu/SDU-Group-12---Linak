@@ -42,7 +42,7 @@ class MyDeskController extends Controller
             'deskStates' => $deskStates,
             'stateError' => $stateError,
             'locked' => $this->cleaning->isActive(),
-            'pairedDeskId' => $request->session()->get('paired_desk_id'),
+            'pairedDeskId' => Desk::where('paired_user_id', $user->id)->value('id'),
         ]);
     }
 
@@ -92,6 +92,14 @@ class MyDeskController extends Controller
 
     public function pairDesk(Request $request, Desk $desk): RedirectResponse
     {
+        $userId = $request->user()->id;
+        if ($desk->paired_user_id && $desk->paired_user_id !== $userId) {
+            return back()->with('toast', ['warning', "Desk {$desk->code} is already paired to another user."]);
+        }
+        if (Desk::where('paired_user_id', $userId)->where('id', '!=', $desk->id)->exists()) {
+            return back()->with('toast', ['warning', 'Unpair your current desk before pairing another one.']);
+        }
+
         $pairingCode = $request->validate([
             'pairing_code' => ['required', 'integer', 'digits_between:1,12'],
         ])['pairing_code'];
@@ -112,18 +120,24 @@ class MyDeskController extends Controller
         $desk->update([
             'backend_session_secret' => $sessionSecret,
             'backend_paired_at' => now(),
+            'paired_user_id' => $userId,
         ]);
-        $request->session()->put('paired_desk_id', $desk->id);
 
         return back()->with('toast', ['success', "Desk {$desk->code} paired successfully."]);
     }
 
     public function unpairDesk(Request $request, Desk $desk): RedirectResponse
     {
-        $desk->update(['backend_session_secret' => null, 'backend_paired_at' => null, 'mode' => 'Sitting']);
-        if ($request->session()->get('paired_desk_id') === $desk->id) {
-            $request->session()->forget('paired_desk_id');
+        if ($desk->paired_user_id && $desk->paired_user_id !== $request->user()->id) {
+            return back()->with('toast', ['warning', "Desk {$desk->code} is paired to another user."]);
         }
+
+        $desk->update([
+            'backend_session_secret' => null,
+            'backend_paired_at' => null,
+            'paired_user_id' => null,
+            'mode' => 'Sitting',
+        ]);
 
         return back()->with('toast', ['info', "Desk {$desk->code} unpaired."]);
     }
@@ -184,17 +198,12 @@ class MyDeskController extends Controller
             ]);
         }
 
-        if ($desk = Desk::find($request->session()->get('paired_desk_id'))) {
+        if ($desk = Desk::where('paired_user_id', $user->id)->first()) {
             $user->update(['desk_height' => $height]);
 
             return $this->moveDesk($request, $desk);
         }
 
-        $user->update(['desk_height' => $height]);
-
-        return back()->with('toast', [
-            'success',
-            "Your website desk state was set to {$height} cm ({$kind}).",
-        ]);
+        return back()->with('toast', ['warning', 'Pair a desk first.']);
     }
 }

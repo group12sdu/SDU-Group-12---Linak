@@ -9,7 +9,7 @@ class Desk extends Model
     protected $fillable = [
         'building', 'floor', 'room', 'desk_number',
         'height', 'mode', 'previous_height', 'previous_mode',
-        'backend_session_secret', 'backend_paired_at',
+        'backend_session_secret', 'backend_paired_at', 'paired_user_id',
     ];
 
     protected function casts(): array
