@@ -26,7 +26,7 @@ app = Flask(__name__)
 @app.before_request
 def authorize_backend_request():
     expected = os.getenv("DESK_BACKEND_TOKEN")
-    if not expected or request.path == "/api/health":
+    if not expected or request.path == "/api/health" or (request.path == "/api/rooms/preset" and request.method == "GET"):
         return None
 
     supplied = request.headers.get("Authorization", "")
