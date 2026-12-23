@@ -20,8 +20,10 @@ Route::middleware('auth')->group(function () {
 
     // Employee area
     Route::get('/my-desk', [MyDeskController::class, 'index'])->name('my-desk');
+    Route::get('/desks/states', [MyDeskController::class, 'deskStates'])->name('desks.states');
     Route::post('/my-desk/use', [MyDeskController::class, 'useOwnDesk'])->name('my-desk.use');
     Route::post('/desks/{desk}/pair', [MyDeskController::class, 'pairDesk'])->name('desks.pair');
+    Route::post('/desks/{desk}/unpair', [MyDeskController::class, 'unpairDesk'])->name('desks.unpair');
     Route::put('/presets/{kind}', [MyDeskController::class, 'updatePreset'])->name('presets.update');
     Route::delete('/presets/{kind}', [MyDeskController::class, 'deletePreset'])->name('presets.destroy');
     Route::post('/desks/{desk}/move', [MyDeskController::class, 'moveDesk'])->name('desks.move');

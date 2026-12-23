@@ -36,7 +36,7 @@ class AuthController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended(route('my-desk'))
+        return redirect()->route('my-desk')
             ->with('toast', ['success', 'Logged in as '.Auth::user()->name.'.']);
     }
 

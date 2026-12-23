@@ -71,12 +71,6 @@
                     </div>
                 @endforeach
             </div>
-
-            <div class="desk-status" role="status" aria-live="polite">
-                Current website desk height:
-                <strong id="current-desk-height">{{ $user->desk_height }} cm</strong>
-                <p id="desk-status-message">{{ $mode }}</p>
-            </div>
         </article>
 
         <article>
@@ -108,8 +102,12 @@
                                     <span @class(['desk-mode', 'is-standing' => $desk->mode === 'Standing', 'is-cleaning' => $desk->mode === 'Cleaning'])>{{ ($liveState['availability'] ?? null) === 'powered_off' ? 'Powered off' : ($liveState['status'] ?? $desk->mode) }}</span>
                                 </td>
                                 <td>
-                                    @if ($desk->backend_paired_at)
+                                    @if ($desk->backend_paired_at || $pairedDeskId === $desk->id)
                                         <span class="desk-mode is-standing">Paired</span>
+                                        <form method="POST" action="{{ route('desks.unpair', $desk) }}">
+                                            @csrf
+                                            <button type="submit">Unpair</button>
+                                        </form>
                                     @else
                                         <form method="POST" action="{{ route('desks.pair', $desk) }}" class="actions pairing-form">
                                             @csrf
