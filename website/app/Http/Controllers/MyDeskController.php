@@ -120,7 +120,7 @@ class MyDeskController extends Controller
 
     public function unpairDesk(Request $request, Desk $desk): RedirectResponse
     {
-        $desk->update(['backend_session_secret' => null, 'backend_paired_at' => null]);
+        $desk->update(['backend_session_secret' => null, 'backend_paired_at' => null, 'mode' => 'Sitting']);
         if ($request->session()->get('paired_desk_id') === $desk->id) {
             $request->session()->forget('paired_desk_id');
         }

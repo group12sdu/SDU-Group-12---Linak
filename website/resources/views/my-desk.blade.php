@@ -71,12 +71,6 @@
                     </div>
                 @endforeach
             </div>
-
-            <div class="desk-status" role="status" aria-live="polite">
-                Current website desk height:
-                <strong id="current-desk-height">{{ $user->desk_height }} cm</strong>
-                <p id="desk-status-message">{{ $mode }}</p>
-            </div>
         </article>
 
         <article>
@@ -145,22 +139,4 @@
             </div>
         </article>
     </section>
-
-    <script>
-        setInterval(function () {
-            fetch('/desks/states')
-                .then(function (response) {
-                    return response.json();
-                })
-                .then(function (states) {
-                    for (var row of document.querySelectorAll('tr[data-desk-id]')) {
-                        var desk = states[row.dataset.deskId];
-                        if (desk) {
-                            row.querySelector('.desk-height').textContent = desk.current_height_cm + ' cm';
-                            row.querySelector('.desk-mode').textContent = desk.status;
-                        }
-                    }
-                });
-        }, 1000);
-    </script>
 @endsection

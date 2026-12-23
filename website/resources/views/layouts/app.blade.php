@@ -45,5 +45,29 @@
     </main>
 
     <footer>Desk Manager Demo</footer>
+
+    @auth
+        <script>
+            setInterval(function () {
+                var rows = document.querySelectorAll('tr[data-desk-id]');
+                if (rows.length === 0) return;
+
+                fetch('/desks/states')
+                    .then(function (response) {
+                        return response.json();
+                    })
+                    .then(function (states) {
+                        for (var row of rows) {
+                            var desk = states[row.dataset.deskId];
+                            if (desk) {
+                                row.querySelector('.desk-height').textContent = desk.current_height_cm + ' cm';
+                                var modeEl = row.querySelector('.desk-mode');
+                                if (modeEl) modeEl.textContent = desk.status;
+                            }
+                        }
+                    });
+            }, 1000);
+        </script>
+    @endauth
 </body>
 </html>

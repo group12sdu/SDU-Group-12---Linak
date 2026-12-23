@@ -53,7 +53,7 @@
                                 </td>
                                 @php $liveState = $deskStates[$desk->code] ?? null; @endphp
                                 <td class="admin-desk-height">
-                                    {{ $liveState['current_height_cm'] ?? $desk->height }} cm
+                                    <span class="desk-height">{{ $liveState['current_height_cm'] ?? $desk->height }} cm</span>
                                     @if ($liveState)
                                         <span class="desk-mode">{{ ($liveState['availability'] ?? null) === 'powered_off' ? 'Powered off' : $liveState['status'] }}</span>
                                     @endif
