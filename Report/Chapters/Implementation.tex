@@ -1,13 +1,53 @@
+% !TEX root = ../main.tex
 \chapter{Implementation}
 \label{chap:implementation}
 
-[Documents the process of developing the solution, including key algorithms, code snippets, libraries, and tools used. Focus is on the technical realization of the design.]
+The project consists of four modules: a backend app, a dual database, a website and an embedded element. The modules are connected over a shared network. The two PostgreSQL databases are hosted in Docker containers using Docker Compose, while the Flask backend (which also includes a \texttt{Dockerfile} for standalone containerisation), the WiFi2BLE simulator, and the Laravel website are run on the host computer via \texttt{launch.py}. The embedded element has a CYW43 Wi-Fi chip that is configured to work in station mode and is connected to the network only over the 2.4~GHz band, which requires the whole solution to be connected over the 2.4~GHz network.
 
-\section{[Sub-section]}
-\label{sec:implementation_subsection}
-[Lorem ipsum]
+\section{Backend Application}
+\label{sec:impl_backend}
 
-\subsection{[Sub-sub-section]}
-\label{subsec:implementation_subsubsection}
-[Lorem ipsum]
+This application is developed in the Python 3.12 programming language. The main framework in use is Flask, for REST API routing, handling JSON and coordinating databases. An additional package, \texttt{psycopg2-binary}, a Python SQL adapter, is used to access the database. A code snippet showing how the backend app handles a \texttt{POST} request to pair a desk with a temporary session, using SQL queries to interact with the databases, is provided in Appendix~A (Figure~\ref{fig:backend_pair_desk}).
 
+\section{Dual Database}
+\label{sec:impl_database}
+
+The databases are managed using PostgreSQL. Two databases are set up as follows: a main database to store users, rooms, room presets, desks, and user presets, and a middleman database to connect individual sessions to desks. The databases are defined in \texttt{.sql} files (see Figure~\ref{fig:sql_schema} in Appendix~A).
+
+\section{Web Application}
+\label{sec:impl_website}
+
+The web app is built with the Laravel framework, using Blade templates, and developed using PHP, CSS and JavaScript. The pages use HTML for markup, CSS for styling, and JSON for object notation. Automated tests verify core functionality such as employee authentication and desk access.
+
+\section{Embedded Element}
+\label{sec:impl_embedded}
+
+The embedded element is a Pico W microcontroller with a Picobricks kit board. The microcontroller is connected to the button, an LED light and a buzzer via GPIO ports; to the potentiometer via GPIO with an ADC; to the RGB LED via a PIO; and to the OLED screen via an I2C bus.
+
+The code for the microcontroller is developed with the Pico SDK and flashed onto the microcontroller through a USB cable connected to the development station. The main programming language is C++, and C is used for ``\texttt{example\_http\_client\_util.c}''. It and ``\texttt{ws2812.pio}'' are copyrighted under the BSD-3-Clause licence from Raspberry Pi (Trading) Ltd. A snippet of the code that, when a button press is pending, is executed to confirm a choice from the menu can be found in Appendix~A (Figure~\ref{fig:pico_menu_select}).
+
+\section{Docker Hosting}
+\label{sec:impl_docker}
+
+Docker was used to create isolated environments for the backend and database, allowing the different components to run with their required dependencies while reducing configuration differences between development environments. In the final integrated setup, Docker Compose runs the two PostgreSQL databases (\texttt{unidesk-db} and \texttt{unidesk-middleman-db}), while a \texttt{Dockerfile} is also provided for running the Flask backend in a container.
+
+\subsection{Database Container}
+\label{subsec:impl_db_container}
+
+The database setup consists of two separate PostgreSQL containers with different responsibilities: the main database and the middleman database.
+
+The main database, named \texttt{unidesk-db}, stores application data such as users, desks, rooms, and their associated presets. It is accessible through port 5432.
+
+The middleman database, named \texttt{unidesk-middleman-db}, manages temporary associations between user sessions and desks. This information is used during the desk-pairing process, allowing the backend to identify which desk is associated with a particular session. The middleman database is accessible through host port 5433.
+
+Docker volumes for both PostgreSQL databases prevent data loss when containers are stopped or recreated by storing the PostgreSQL data outside the containers.
+
+\subsection{Backend Container}
+\label{subsec:impl_backend_container}
+
+A \texttt{Dockerfile} was used to build an image containing the backend application and its dependencies, exposing the API on port 8001. In the final \texttt{launch.py} setup, the backend runs directly on the host machine on port 8001 for simplicity, allowing other components and testing tools to communicate with it using HTTP requests.
+
+\subsection{Testing in Hoppscotch}
+\label{subsec:impl_hoppscotch}
+
+With the Docker environment configured, the backend was tested using Hoppscotch. HTTP requests were sent to the Flask REST API to verify that the container could communicate with the databases. The initial health-check endpoint confirmed that the backend was running and responding to requests. Further tests verified that the backend could retrieve desk information from PostgreSQL, process desk-pairing requests, access user presets, and communicate with the simulator. For example, the \texttt{PUT /api/desks/move} endpoint successfully changes the height of desk 1 to 100~cm (see Figure~\ref{fig:hoppscotch_move} in Appendix~A). These tests confirmed that the locally hosted Docker environment supports communication between the backend, databases, and simulator.

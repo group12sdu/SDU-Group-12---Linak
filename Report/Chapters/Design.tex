@@ -1,13 +1,85 @@
+% !TEX root = ../main.tex
 \chapter{Design}
 \label{chap:design}
 
-[Outlines the architecture, system design, and key components of the project. This chapter may include diagrams like UML models, flowcharts, or block diagrams to visually represent the design.]
+\section{Description}
+\label{sec:design_description}
 
-\section{[Sub-section]}
-\label{sec:design_subsection}
-[Lorem ipsum]
+The uniDesk system was developed to allow employees to control and manage adjustable desks through a website and an embedded element. The main purpose of the system is to provide an easier way for employees to adjust their desks to their preferred heights and save height presets for later use.
 
-\subsection{[Sub-sub-section]}
-\label{subsec:design_subsubsection}
-[Lorem ipsum]
+Employees can log in to the website, pair up with a desk, save sitting and standing height presets, and adjust the desk to their preferred height. Administrators have access to the same functionality, as well as additional features for managing employees and desks. They can also configure room preset settings and cycle between modes.
 
+\section{System Architecture}
+\label{sec:system_architecture}
+
+The uniDesk system consists of several components: a website, a backend, a dual database, a website database, a WiFi2BLE box simulator, and a Raspberry Pi Pico W. Each component has a specific responsibility, and they work together to provide the system's functionality.
+
+The overall design of the uniDesk system and how its components communicate with each other is shown in Figure~\ref{fig:system_architecture} in Appendix~A.
+
+The website communicates with the Flask backend to handle desk pairing and movement requests. The backend processes these requests and communicates with the databases when necessary. The main database is designed to store information about users, desks, rooms, and presets, while the middleman database stores temporary desk-pairing information. When a user requests a desk movement, the backend sends the command to the WiFi2BLE component, which forwards the movement command to the desk.
+
+The system is divided into these components to keep the different functionalities separate and make the system easier to develop, test, and maintain.
+
+\section{Raspberry Pi Pico W}
+\label{sec:design_pico}
+
+The Raspberry Pi Pico W is used as the hardware control component of the uniDesk system. It is responsible for receiving physical inputs from the user and sending the corresponding requests to the backend.
+
+The Pico project is divided into software and hardware components. The code is organized into separate files with different responsibilities, which makes it easier to maintain and modify. The display is used to show information and available options to the user. The potentiometer is used to select an option from the displayed menu, while the button is used to confirm a selection. The buzzer, LED, and RGB LED provide audio and visual feedback when an action is performed.
+
+Communication with the backend is done over the network. The backend processes and validates requests sent by the Pico and handles communication with the desk through the simulated WiFi2BLE box. This approach separates the physical user interface from the backend functionality, making the system easier to maintain and modify.
+
+\section{Website}
+\label{sec:design_website}
+
+The website is the main point of interaction for employees and administrators. It is built with Laravel, which provides authentication, session handling, input validation and middleware, so these did not have to be implemented from scratch.
+
+The system distinguishes between two roles, because employees and administrators have different responsibilities. Employees only need to manage their own presets and use a desk, while managing employees, desks and cleaning modes are responsibilities of administrators.
+
+The website does not communicate with the desk directly. All desk requests go through a dedicated client to the Flask backend. This separates the user interface from hardware communication and keeps the backend's API details in one place, making them easier to change. Because a request to a physical device can fail, a movement is only recorded as successful once the backend has accepted it. Otherwise, the user is shown an error.
+
+Input is validated on the server, since checks in the browser can be bypassed. Heights are limited to 65--125~cm to stay within the supported desk range, and a standing preset must be higher than a sitting preset to prevent contradictory settings. A desk must also be paired using its pairing code before an employee can use it.
+
+Cleaning mode affects all available desks at once, so its logic is placed in a separate service, which can be used both by the administrator's controls and by a scheduled command. The service saves the previous heights and modes before changing them, allowing the website's records to be restored afterwards. The physical desks follow their room presets instead. They move to the cleaning height when cleaning mode starts, and return to the presentation height when it ends.
+
+\section{Backend}
+\label{sec:design_backend}
+
+The backend is implemented using Python and Flask. It provides the REST API used by the website and the Raspberry Pi Pico W, and communicates with the PostgreSQL databases. It is divided into several files, each responsible for a part of the application. The \texttt{main.py} file defines the Flask application and its routes. The \texttt{models.py} file defines the request data classes used by the API. The \texttt{services.py} file contains the logic for desk pairing, movement, desk management, desk states, room presets, and user presets. Database connections are handled in a separate file.
+
+The backend provides the following endpoints:
+\begin{itemize}
+    \item \texttt{GET /api/health} -- for checking whether the backend is running.
+    \item \texttt{POST /api/desks/pair} -- for pairing a user's session with the desk using a pairing code.
+    \item \texttt{PUT /api/desks/move} -- for moving a paired desk to a target height.
+    \item \texttt{GET /api/desks}, \texttt{POST /api/desks}, \texttt{DELETE /api/desks/<desk\_id>} -- for listing, creating, and deleting desks.
+    \item \texttt{GET /api/desks/states}, \texttt{GET /api/desks/<desk\_id>/state} -- for retrieving desk heights and statuses.
+    \item \texttt{PUT /api/desks/<desk\_id>/position} -- for setting the target height of a specific desk.
+    \item \texttt{GET} or \texttt{POST /api/rooms/preset} -- for applying a room preset to all desks in a room (\texttt{GET} is for the Pico's lwIP HTTP client).
+    \item \texttt{GET /api/rooms/presets} -- for retrieving each room's preset heights in the database.
+    \item \texttt{PUT /api/rooms/<room\_id>/presets} -- for updating each room's preset heights in the database.
+    \item \texttt{POST /api/cleaning/start} and \texttt{POST /api/cleaning/end} -- for activating and deactivating room preset modes and moving desks to presentation mode height.
+    \item \texttt{GET /api/users/<user\_id>/presets} -- for retrieving user presets in the database.
+    \item \texttt{PUT /api/users/presets} -- for updating user presets in the database.
+\end{itemize}
+
+The backend also supports room presets. A room preset defines different heights for situations such as cleaning or presentation mode. When a room preset is selected, the backend finds all desks belonging to the room and sends a movement command to each relevant desk.
+
+Input validation is performed for all API requests. Requests with missing fields or invalid JSON are rejected with an appropriate error response. Invalid pairing codes, expired sessions, and unknown desks are also rejected. The backend uses an authorisation token to ensure that only the website and approved services can access the desk-related endpoints. The health endpoint and \texttt{GET /api/rooms/preset} do not require a token, so the backend status can still be checked and the Pico can send preset requests directly.
+
+\section{Database}
+\label{sec:design_database}
+
+In the database system, PostgreSQL is used and is configured using Docker Compose. Two databases are used in order to separate permanent system data from temporary desk-pairing data.
+
+The main database contains five tables: \texttt{users}, \texttt{rooms}, \texttt{room\_presets}, \texttt{desks}, and \texttt{user\_presets}. The \texttt{rooms} table contains information about the rooms where the desks are located. The \texttt{desks} table contains desk identifiers, room information, pairing codes, and desk tokens. The \texttt{room\_presets} table saves predefined desk heights for different room situations. These settings can be used for cleaning or presentation purposes. The \texttt{user\_presets} table is designed to hold the sitting and standing heights selected by each user.
+
+The second database, referred to as the middleman database, stores temporary connections between users and paired desks.
+
+The session secret identifies the current user session, while the desk token identifies the paired desk. Expiration time prevents old pairings from being used indefinitely. In the current design, pairing links expire after eight hours.
+
+Docker Compose is used to create and configure both PostgreSQL databases. The database schemas are loaded when the containers are initialized. Mock data was seeded during development and testing to provide predefined users, desks, rooms, pairing codes, and presets.
+
+The complete database design was tested together with the website and backend. The tests confirmed that desks, presets, pairing codes, temporary desk links and room presets could be created and retrieved correctly.
+
+Overall, the final design connects the website, backend, databases, WiFi2BLE, and Raspberry Pi Pico W into one complete system. Employees can use the website to control their desks, administrators can manage the system, and movement requests can be transferred to the physical desk hardware as a simulation.

@@ -1,13 +1,113 @@
+% !TEX root = ../main.tex
 \chapter{Validation}
 \label{chap:validation}
 
-[Details the testing and validation processes to ensure the system meets the specified requirements. Includes test cases, results, and analysis of the performance or functionality of the solution.]
+To check whether the uniDesk system works against the requirements, testing was performed for Laravel, the Flask backend, the PostgreSQL databases, and the connections between these components. Manual testing was also done to ensure the system works beyond the functionalities, and that the user has no issues interacting with the system.
 
-\section{[Sub-section]}
-\label{sec:validation_subsection}
-[Lorem ipsum]
+Both individual features and the complete system were tested. Tests included the login feature, administrator access, desk pairing, user presets, cleaning settings, database communication and the frontend build, all of which passed.
 
-\subsection{[Sub-sub-section]}
-\label{subsec:validation_subsubsection}
-[Lorem ipsum]
+\section{Testing Approach}
+\label{sec:testing_approach}
 
+The main testing was done using Laravel's testing tools and a refreshed database so that each test started with a clean state. For the communication between Laravel and Flask, mock HTTP responses were used in some tests. This made it possible to check whether Laravel sent the correct information and handled the backend response correctly. The Flask backend was also tested using Flask's test client to ensure that invalid requests returned the correct error responses. Vite was used to test the frontend and verify that the CSS files were correctly configured and could be compiled without errors.
+
+\subsection{Testing Environment}
+\label{subsec:testing_environment}
+
+The following table showcases the technologies used during validation.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Technologies used during validation}
+\label{tab:testing_environment}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{|p{4.0cm}|p{10.0cm}|}
+\hline
+\textbf{Component} & \textbf{Technology} \\
+\hline
+Frontend & Blade, CSS and Vite \\
+\hline
+Main app & Laravel \\
+\hline
+Backend & Python Flask \\
+\hline
+Database & PostgreSQL (main \& middleman) and SQLite (Laravel) \\
+\hline
+Database setup & Docker Compose \\
+\hline
+Testing framework & Pest and PHPUnit \\
+\hline
+Laravel server & \texttt{php artisan serve} \\
+\hline
+Flask server & Port 8001 \\
+\hline
+Vite server & Port 5173 \\
+\hline
+Desk simulator & WiFi2BLE simulator (Port 8002) \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Functional Test Cases}
+\label{sec:functional_test_cases}
+
+The following tests were performed:
+
+\begin{table}[H]
+\centering
+\small
+\caption{Functional test cases and results}
+\label{tab:functional_test_cases}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{|p{4.2cm}|p{7.8cm}|p{1.6cm}|}
+\hline
+\textbf{What is tested} & \textbf{Expected result} & \textbf{Result} \\
+\hline
+Login with valid information & The user is logged in successfully & Passed \\
+\hline
+Login with invalid information & Login is rejected and an error is displayed & Passed \\
+\hline
+Administrator access & An administrator can access the admin page & Passed \\
+\hline
+Employee access restriction & An employee can't access the admin page & Passed \\
+\hline
+Display desks & Available desks are shown to the user & Passed \\
+\hline
+Pair a desk & A valid pairing code pairs the desk successfully & Passed \\
+\hline
+Invalid pairing code & The pairing request is rejected & Passed \\
+\hline
+Create a preset & The preset is saved for the user & Passed \\
+\hline
+Edit a preset & The preset is updated & Passed \\
+\hline
+Delete a preset & The preset is deleted & Passed \\
+\hline
+Cleaning settings & An administrator can save and toggle cleaning/presentation modes (manual test) & Passed \\
+\hline
+Employee management & Employees can be created, updated, and removed & Passed \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Backend Testing}
+\label{sec:backend_testing}
+
+The communication between the Laravel application, the Flask backend and the PostgreSQL databases was tested mainly via the desk pairing feature. When a user pairs a desk, Laravel sends the pairing code to Flask. The backend then checks the code in the database and creates the required connection between the desk and the user. If the request is successful, Laravel stores the pairing information locally. Invalid pairing requests were also tested to make sure they were rejected and that the user received an error message.
+
+The movement feature was tested in a similar way. When a user selects a standing or sitting height, Laravel sends the selected height and the required desk information to Flask. The local desk state is only updated if the backend accepts the request. This means the website does not show a successful movement when the backend has rejected it.
+
+Duplicate pairing attempts were also tested and did not cause database errors. During testing, the Flask health endpoint returned HTTP~200, while malformed pairing requests returned HTTP~400, as expected. The pairing code \texttt{4821} was used in the mocked Laravel test (\texttt{DeskControlTest.php}), while PostgreSQL's mock data uses codes such as \texttt{10101} and \texttt{10102} to pair desks and send movement requests with the selected target height. The Flask backend also connected successfully to the PostgreSQL databases using the environment configuration.
+
+\section{Frontend Testing}
+\label{sec:frontend_testing}
+
+The frontend was tested manually in the browser. This included checking the login and logout functions, navigation between pages, administrator pages, desk pairing and the standing/sitting height buttons in the preset cards. The following features were also tested: creating, editing and deleting presets, editing the cleaning settings, along with the success and error messages displayed after different actions. This helped verify that users received feedback when interacting with the system. Before uniDesk reached the agreed definition of done, the website was inspected for overall layout and appearance. This included checking the desk table, the alignment of the user's name and logout button in the top-right corner, the website's responsiveness and whether the CSS styles were applied correctly. These checks helped identify smaller layout issues and improve the overall appearance of the application.
+
+\section{Results and Analysis}
+\label{sec:results_analysis}
+
+The test results show that the main functions of the uniDesk system work and no issues are encountered. Users are able to log in, access their desk page, pair a desk, use their saved height presets, and send movement requests. The tests also showed that administrators could manage employees, desks, and cleaning settings. Access restrictions worked correctly because regular employees were prevented from accessing administrator pages. The connection between Laravel and Flask was also tested successfully. Laravel sent the required information to Flask, and the backend processed pairing and movement requests correctly. When the backend rejected a request, the local desk information was not updated incorrectly. The Flask backend was also able to connect to the PostgreSQL databases and use the stored demo data.
+
+The automated tests gave repeatable results, while the manual testing helped examine whether the complete system worked when all parts were running at the same time. The final Laravel test run had 31 passing tests and 125 passing assertions, and the Vite frontend build completed successfully.
