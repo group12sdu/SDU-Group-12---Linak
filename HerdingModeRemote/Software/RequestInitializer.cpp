@@ -1,3 +1,4 @@
+#include <iostream>
 #include <string>
 extern "C"{
 #include "./Network/example_http_client_util.h"
@@ -23,6 +24,6 @@ void sw::InitializeRequest(EXAMPLE_HTTP_REQUEST_T& request, std::string& url_sto
     request.port = PORT;
 
     url_storage = "/api/rooms/preset?room_id=" + room + "&preset=" + name;
-
+    std::cout << url_storage << ' ' <<  url_storage.length() << ' ' << url_storage.size() << '\n';
     request.url = url_storage.c_str();
 }
