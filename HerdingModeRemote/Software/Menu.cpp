@@ -10,7 +10,6 @@ extern "C"{
 
 #include "./Hardware/buzzer.h"
 #include "./Hardware/potentiometer.h"
-#include "./Hardware/button.h"
 #include "./Hardware/display.h"
 namespace hw = hardware;
 #include "Menu.h"

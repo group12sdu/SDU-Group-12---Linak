@@ -1,5 +1,5 @@
 #ifndef BUZZER_H
-#define BUZZE_H
+#define BUZZER_H
 
 #include <cstdint>
 

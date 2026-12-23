@@ -16,8 +16,9 @@ namespace sw = software;
 
 #include "./Hardware/button.h"
 #include "./Hardware/button_isr.h"
-#include "./Hardware/buzzer.h"
+#include "./Hardware/feedback.h"
 #include "./Hardware/display.h"
+#include "./Hardware/led.h"
 #include "./Hardware/potentiometer.h"
 namespace hw = hardware;
 #include "./Hardware/hardware_constants.h"
@@ -37,7 +38,6 @@ void hw::button_isr(uint gpio, std::uint32_t events){
     {pending = true;}
     
     std::cout << "button pressed";
-    //toggle led here
     return;
 }   
 
@@ -46,9 +46,9 @@ int main()
     stdio_init_all();
     
     hw::Button{};
-    hw::Buzzer{};
+    hw::Feedback{};
     hw::Display{};
-    //add led here
+    hw::led{};
     hw::Potentiometer{};
     
     EXAMPLE_HTTP_REQUEST_T cleaning_up_req{};
@@ -88,21 +88,21 @@ int main()
     
     nw::WifiModule wifi_module{};
     if(wifi_module.Connect())
-    {hw::Buzzer::Good();}
+    {hw::Feedback::Good();}
     else
-    {hw::Buzzer::Bad();}
+    {hw::Feedback::Bad();}
 
     sw::Menu menu(modes);
 
     while (true) {
         menu.ShowOptions();
         if(pending){
+            hw::led::toggle();
             hw::Display::clear();
             hw::Display::show();
             menu.Select(wifi_module);
             pending = false;
-            //probably sleep for like 100-200ms, because otherwise the led will flash too fast
-            //toggle led here
+            hw::led::toggle();
             continue;
         }
         sleep_ms(200);
