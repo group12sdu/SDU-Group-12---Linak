@@ -23,35 +23,30 @@ class CleaningController extends Controller
 
     public function update(Request $request): RedirectResponse
     {
-        $useMax = $request->boolean('use_max');
-
         $data = $request->validate([
             'time' => ['required', 'date_format:H:i'],
-            // The height field is disabled (not sent) while "use max" is ticked.
-            'height' => [Rule::requiredIf(! $useMax), 'nullable', 'integer', 'between:'.User::MIN_HEIGHT.','.User::MAX_HEIGHT],
+            'mode' => ['required', Rule::in(CleaningSetting::MODES)],
         ], [
             'time.required' => 'Choose the time the cleaning staff begins.',
             'time.date_format' => 'Choose the time the cleaning staff begins.',
-            'height.required' => 'Enter a cleaning height between '.User::MIN_HEIGHT.' and '.User::MAX_HEIGHT.' cm.',
-            'height.integer' => 'Enter a cleaning height between '.User::MIN_HEIGHT.' and '.User::MAX_HEIGHT.' cm.',
-            'height.between' => 'Enter a cleaning height between '.User::MIN_HEIGHT.' and '.User::MAX_HEIGHT.' cm.',
         ]);
 
         $setting = CleaningSetting::current();
         $changes = [
             'enabled' => $request->boolean('enabled'),
             'time' => $data['time'],
-            'use_max' => $useMax,
+            'mode' => $data['mode'],
         ];
-        if (! $useMax) {
-            $changes['height'] = (int) $data['height'];
-        }
         if ($data['time'] !== $setting->time) {
             $changes['last_run_date'] = null; // new time can run again today
         }
         $setting->update($changes);
 
-        $how = $setting->use_max ? 'their maximum height' : $setting->height.' cm';
+        $how = match ($setting->mode) {
+            'cleaning_down' => 'cleaning down height',
+            'presentation' => 'presentation height',
+            default => 'cleaning up height',
+        };
         $message = $setting->enabled
             ? "Cleaning preset saved: every day at {$setting->time} all desks rise to {$how}."
             : 'Cleaning preset saved. Automatic start is off.';
@@ -59,10 +54,10 @@ class CleaningController extends Controller
         return back()->with('toast', ['success', $message]);
     }
 
-    public function start(): RedirectResponse
+    public function start(Request $request): RedirectResponse
     {
         try {
-            $count = $this->cleaning->start();
+            $count = $this->cleaning->start($request->input('mode'));
         } catch (RequestException) {
             return back()->with('toast', ['error', 'Cleaning mode could not start because the backend or simulator rejected the request.']);
         } catch (ConnectionException) {

@@ -55,9 +55,9 @@ class DeskBackendClient
         ])->throw()->json();
     }
 
-    public function startCleaning(int $height): array
+    public function startCleaning(string $mode): array
     {
-        return $this->request()->post('/api/cleaning/start', ['target_height_cm' => $height])->throw()->json();
+        return $this->request()->post('/api/cleaning/start', ['mode' => $mode])->throw()->json();
     }
 
     public function endCleaning(): array

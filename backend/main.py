@@ -102,13 +102,12 @@ def set_desk_position(desk_id):
 
 @app.route("/api/cleaning/start", methods=["POST"])
 def start_cleaning():
-    data, error = json_body(["target_height_cm"])
+    data, error = json_body(["mode"])
     if error:
         return error
-    height = data["target_height_cm"]
-    if isinstance(height, bool) or not isinstance(height, (int, float)) or not 65 <= height <= 125:
-        return jsonify({"error": "target_height_cm must be between 65 and 125"}), 400
-    return jsonify(services.start_cleaning(height)), 200
+    if data["mode"] not in ("cleaning_up", "cleaning_down", "presentation"):
+        return jsonify({"error": "mode must be cleaning_up, cleaning_down, or presentation"}), 400
+    return jsonify(services.start_cleaning(data["mode"])), 200
 
 
 @app.route("/api/cleaning/end", methods=["POST"])

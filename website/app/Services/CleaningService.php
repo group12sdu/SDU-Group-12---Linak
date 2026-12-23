@@ -17,28 +17,32 @@ class CleaningService
     }
 
     /** Raise every desk to the cleaning height and lock the app. Returns the number of desks raised. */
-    public function start(): ?int
+    public function start(?string $mode = null): ?int
     {
         $setting = CleaningSetting::current();
-        if ($setting->active) {
+        $mode = in_array($mode, CleaningSetting::MODES, true) ? $mode : $setting->mode;
+        if ($setting->active && $setting->mode === $mode) {
             return null; // already on
         }
 
+        $wasActive = $setting->active;
+        $setting->mode = $mode;
         $target = $setting->targetHeight();
-        $this->deskBackend->startCleaning($target);
+        $this->deskBackend->startCleaning($mode);
 
-        return DB::transaction(function () use ($setting, $target) {
-            // Remember what everything was, so we can restore it afterwards.
-            Desk::query()->update([
-                'previous_height' => DB::raw('height'),
-                'previous_mode' => DB::raw('mode'),
-            ]);
+        return DB::transaction(function () use ($setting, $target, $wasActive) {
+            if (! $wasActive) {
+                // Remember what everything was, so we can restore it afterwards.
+                Desk::query()->update([
+                    'previous_height' => DB::raw('height'),
+                    'previous_mode' => DB::raw('mode'),
+                ]);
+                User::query()->update(['previous_desk_height' => DB::raw('desk_height')]);
+            }
             Desk::query()->update(['height' => $target, 'mode' => 'Cleaning']);
-
-            User::query()->update(['previous_desk_height' => DB::raw('desk_height')]);
             User::query()->update(['desk_height' => $target]);
 
-            $setting->update(['active' => true]);
+            $setting->update(['active' => true, 'mode' => $setting->mode]);
 
             return Desk::count();
         });

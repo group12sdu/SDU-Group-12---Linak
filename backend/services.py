@@ -1,11 +1,12 @@
 import os
 import json
+import urllib.error
 import urllib.request
 import secrets
 from database_connection import connect_main, connect_middleman
 from psycopg2.extras import RealDictCursor
 
-SIMULATOR_URL = os.getenv("SIMULATOR_URL", "http://localhost:8002")
+SIMULATOR_URL = os.getenv("SIMULATOR_URL", "http://127.0.0.1:8002")
 SIMULATOR_API_KEY = os.getenv("SIMULATOR_API_KEY", "E9Y2LxT4g1hQZ7aD8nR3mWx5P0qK6pV7")
 
 # this is our helper function for moving desks other functions will call it later
@@ -304,12 +305,43 @@ def set_desk_height(desk_id, target_height_cm):
     return send_move_to_desk(desk_id, target_height_cm)
 
 
-def start_cleaning(target_height_cm):
-    return simulator_request("cleaning/start", "POST", {"position_mm": int(target_height_cm * 10)})
+def start_cleaning(mode):
+    column = {"cleaning_up": "cleaning_up_cm", "cleaning_down": "cleaning_down_cm", "presentation": "presentation_cm"}[mode]
+    main_connection = connect_main()
+    main_cursor = main_connection.cursor()
+    main_cursor.execute(f"SELECT desk_id, {column} FROM desks JOIN room_presets USING (room_id) WHERE {column} IS NOT NULL")
+    desk_heights = main_cursor.fetchall()
+    main_cursor.close()
+    main_connection.close()
+
+    heights = [height_cm for _, height_cm in desk_heights]
+    default_mm = max(set(heights), key=heights.count) * 10 if heights else 1200
+    already_active = False
+    try:
+        result = simulator_request("cleaning/start", "POST", {"position_mm": default_mm})
+    except urllib.error.HTTPError as error:
+        if error.code != 409:
+            raise
+        already_active = True
+        result = {"status": "active"}
+
+    for desk_id, height_cm in desk_heights:
+        if already_active or height_cm * 10 != default_mm:
+            try:
+                send_move_to_desk(desk_id, height_cm)
+            except urllib.error.HTTPError as error:
+                if error.code != 404:
+                    raise
+    return result
 
 
 def end_cleaning():
-    return simulator_request("cleaning/end", "POST", {})
+    try:
+        return simulator_request("cleaning/end", "POST", {})
+    except urllib.error.HTTPError as error:
+        if error.code != 409:
+            raise
+        return {"status": "inactive"}
 
 
 def get_desk_state(desk_id):

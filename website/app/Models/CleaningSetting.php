@@ -6,15 +6,15 @@ use Illuminate\Database\Eloquent\Model;
 
 class CleaningSetting extends Model
 {
-    protected $fillable = ['enabled', 'time', 'use_max', 'height', 'active', 'last_run_date'];
+    public const MODES = ['cleaning_up', 'cleaning_down', 'presentation'];
+
+    protected $fillable = ['enabled', 'time', 'mode', 'active', 'last_run_date'];
 
     protected function casts(): array
     {
         return [
             'enabled' => 'boolean',
-            'use_max' => 'boolean',
             'active' => 'boolean',
-            'height' => 'integer',
             'last_run_date' => 'date',
         ];
     }
@@ -25,14 +25,17 @@ class CleaningSetting extends Model
         return static::firstOrCreate(['id' => 1], [
             'enabled' => false,
             'time' => '18:00',
-            'use_max' => true,
-            'height' => User::MAX_HEIGHT,
+            'mode' => 'cleaning_up',
             'active' => false,
         ]);
     }
 
     public function targetHeight(): int
     {
-        return $this->use_max ? User::MAX_HEIGHT : (int) $this->height;
+        return match ($this->mode) {
+            'cleaning_down' => User::MIN_HEIGHT,
+            'presentation' => 95,
+            default => User::MAX_HEIGHT,
+        };
     }
 }

@@ -20,14 +20,17 @@
                 <label for="cleaning-time">Cleaning staff begins at</label>
                 <input type="time" id="cleaning-time" name="time" value="{{ old('time', $setting->time) }}" />
 
-                <div class="check-row">
-                    <input type="checkbox" id="cleaning-use-max" name="use_max" value="1" @checked(old('use_max', $setting->use_max)) />
-                    <label for="cleaning-use-max">Raise each desk to its maximum height</label>
+                <label for="cleaning-mode">Cleaning mode</label>
+                <div>
+                    <select id="cleaning-mode" name="mode">
+                        <option value="cleaning_up" @selected(old('mode', $setting->mode) === 'cleaning_up')>Cleaning up
+                            (raise desks)</option>
+                        <option value="cleaning_down" @selected(old('mode', $setting->mode) === 'cleaning_down')>Cleaning down
+                            (lower desks)</option>
+                        <option value="presentation" @selected(old('mode', $setting->mode) === 'presentation')>Presentation
+                        </option>
+                    </select>
                 </div>
-
-                <label for="cleaning-height">Or a fixed cleaning height (cm)</label>
-                <input type="number" id="cleaning-height" name="height" value="{{ old('height', $setting->height) }}"
-                       min="{{ \App\Models\User::MIN_HEIGHT }}" max="{{ \App\Models\User::MAX_HEIGHT }}" />
 
                 <button type="submit" class="primary">Save preset</button>
             </form>
@@ -39,11 +42,23 @@
             <div class="actions">
                 <form method="POST" action="{{ route('admin.cleaning.start') }}">
                     @csrf
-                    <button type="submit" id="start-cleaning" class="primary" @disabled($setting->active)>Start cleaning mode now</button>
+                    <input type="hidden" name="mode" value="cleaning_up" />
+                    <button type="submit" id="start-cleaning-up" class="primary" @disabled($setting->active && $setting->mode === 'cleaning_up')>Start cleaning up</button>
+                </form>
+                <form method="POST" action="{{ route('admin.cleaning.start') }}">
+                    @csrf
+                    <input type="hidden" name="mode" value="cleaning_down" />
+                    <button type="submit" id="start-cleaning-down" class="primary" @disabled($setting->active && $setting->mode === 'cleaning_down')>Start cleaning down</button>
+                </form>
+                <form method="POST" action="{{ route('admin.cleaning.start') }}">
+                    @csrf
+                    <input type="hidden" name="mode" value="presentation" />
+                    <button type="submit" id="start-presentation" class="primary" @disabled($setting->active && $setting->mode === 'presentation')>Start presentation</button>
                 </form>
                 <form method="POST" action="{{ route('admin.cleaning.end') }}">
                     @csrf
-                    <button type="submit" id="end-cleaning" @disabled(! $setting->active)>End cleaning mode (restore heights)</button>
+                    <button type="submit" id="end-cleaning" @disabled(!$setting->active)>End cleaning mode (restore
+                        heights)</button>
                 </form>
             </div>
         </article>

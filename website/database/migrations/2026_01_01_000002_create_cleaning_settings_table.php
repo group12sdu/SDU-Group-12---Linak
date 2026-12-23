@@ -13,8 +13,7 @@ return new class extends Migration
             $table->id();
             $table->boolean('enabled')->default(false);       // start automatically every day
             $table->string('time', 5)->default('18:00');      // HH:MM
-            $table->boolean('use_max')->default(true);        // raise to max height
-            $table->unsignedSmallInteger('height')->default(125);
+            $table->string('mode')->default('cleaning_up');
             $table->boolean('active')->default(false);        // cleaning mode currently on
             $table->date('last_run_date')->nullable();
             $table->timestamps();
