@@ -65,6 +65,20 @@ class DeskBackendClient
         return $this->request()->post('/api/cleaning/end')->throw()->json();
     }
 
+    public function getRoomPresets(): array
+    {
+        return $this->request()->get('/api/rooms/presets')->throw()->json();
+    }
+
+    public function updateRoomPresets(int $roomId, int $cleaningUpCm, int $cleaningDownCm, int $presentationCm): array
+    {
+        return $this->request()->put('/api/rooms/'.$roomId.'/presets', [
+            'cleaning_up_cm' => $cleaningUpCm,
+            'cleaning_down_cm' => $cleaningDownCm,
+            'presentation_cm' => $presentationCm,
+        ])->throw()->json();
+    }
+
     private function request()
     {
         $request = Http::baseUrl(config('services.desk_backend.url'))

@@ -131,6 +131,36 @@ def apply_room_preset(data):
         "moved_desks": moved_desks
     }
 
+def get_all_room_presets():
+    main_connection = connect_main()
+    main_cursor = main_connection.cursor(cursor_factory=RealDictCursor)
+    main_cursor.execute(
+        "SELECT room_id, room_name, cleaning_up_cm, cleaning_down_cm, presentation_cm "
+        "FROM rooms JOIN room_presets USING (room_id) ORDER BY room_id"
+    )
+    rooms = [dict(room) for room in main_cursor.fetchall()]
+    main_cursor.close()
+    main_connection.close()
+    return rooms
+
+def update_room_presets(data):
+    main_connection = connect_main()
+    main_cursor = main_connection.cursor()
+    main_cursor.execute(
+        "UPDATE room_presets SET cleaning_up_cm = %s, cleaning_down_cm = %s, presentation_cm = %s WHERE room_id = %s",
+        (data.cleaning_up_cm, data.cleaning_down_cm, data.presentation_cm, data.room_id)
+    )
+
+    if main_cursor.rowcount == 0:
+        main_cursor.close()
+        main_connection.close()
+        return {"error": "room not found"}
+
+    main_connection.commit()
+    main_cursor.close()
+    main_connection.close()
+    return {"room_id": data.room_id}
+
 def get_user_presets(user_id):
     main_connection = connect_main()
     main_cursor = main_connection.cursor()

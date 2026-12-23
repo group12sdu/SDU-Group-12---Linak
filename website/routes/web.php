@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\CleaningController;
 use App\Http\Controllers\Admin\DeskController;
 use App\Http\Controllers\Admin\EmployeeController;
+use App\Http\Controllers\Admin\RoomPresetController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\MyDeskController;
 use Illuminate\Support\Facades\Route;
@@ -41,5 +42,8 @@ Route::middleware('auth')->group(function () {
         Route::put('/cleaning', [CleaningController::class, 'update'])->name('cleaning.update');
         Route::post('/cleaning/start', [CleaningController::class, 'start'])->name('cleaning.start');
         Route::post('/cleaning/end', [CleaningController::class, 'end'])->name('cleaning.end');
+
+        Route::get('/room-presets', [RoomPresetController::class, 'index'])->name('room-presets.index');
+        Route::put('/room-presets/{room}', [RoomPresetController::class, 'update'])->whereNumber('room')->name('room-presets.update');
     });
 });

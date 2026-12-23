@@ -27,6 +27,7 @@
                     <a href="{{ route('admin.desks.index') }}" @class(['is-active' => request()->routeIs('admin.desks.*')])>Manage desks</a>
                     <a href="{{ route('admin.employees.index') }}" @class(['is-active' => request()->routeIs('admin.employees.*')])>Manage employees</a>
                     <a href="{{ route('admin.cleaning.index') }}" @class(['is-active' => request()->routeIs('admin.cleaning.*')])>Cleaning</a>
+                    <a href="{{ route('admin.room-presets.index') }}" @class(['is-active' => request()->routeIs('admin.room-presets.*')])>Room presets</a>
                 @endif
             </nav>
             <div id="user-box">

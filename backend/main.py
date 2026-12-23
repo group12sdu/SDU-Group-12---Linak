@@ -154,6 +154,35 @@ def preset():
     return jsonify(result), 404 if "error" in result else 200
 
 
+@app.route("/api/rooms/presets", methods=["GET"])
+def get_room_presets():
+    return jsonify(services.get_all_room_presets()), 200
+
+
+@app.route("/api/rooms/<int:room_id>/presets", methods=["PUT"])
+def update_room_presets(room_id):
+    data, error = json_body(["cleaning_up_cm", "cleaning_down_cm", "presentation_cm"])
+    if error:
+        return error
+
+    for field in ("cleaning_up_cm", "cleaning_down_cm", "presentation_cm"):
+        value = data[field]
+        if isinstance(value, bool) or not isinstance(value, int) or not 65 <= value <= 125:
+            return jsonify({"error": f"{field} must be an integer between 65 and 125"}), 400
+
+    if data["cleaning_up_cm"] <= data["cleaning_down_cm"]:
+        return jsonify({"error": "cleaning_up_cm must be greater than cleaning_down_cm"}), 400
+
+    req = models.RoomPresetUpdate(
+        room_id,
+        data["cleaning_up_cm"],
+        data["cleaning_down_cm"],
+        data["presentation_cm"],
+    )
+    result = services.update_room_presets(req)
+    return jsonify(result), 404 if "error" in result else 200
+
+
 @app.route("/api/users/<int:user_id>/presets", methods=["GET"])
 def get_presets(user_id):
     return jsonify(services.get_user_presets(user_id)), 200
