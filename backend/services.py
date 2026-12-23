@@ -337,11 +337,26 @@ def start_cleaning(mode):
 
 def end_cleaning():
     try:
-        return simulator_request("cleaning/end", "POST", {})
+        result = simulator_request("cleaning/end", "POST", {})
     except urllib.error.HTTPError as error:
         if error.code != 409:
             raise
-        return {"status": "inactive"}
+        result = {"status": "inactive"}
+
+    main_connection = connect_main()
+    main_cursor = main_connection.cursor()
+    main_cursor.execute("SELECT desk_id, presentation_cm FROM desks JOIN room_presets USING (room_id) WHERE presentation_cm IS NOT NULL")
+    desk_heights = main_cursor.fetchall()
+    main_cursor.close()
+    main_connection.close()
+
+    for desk_id, height_cm in desk_heights:
+        try:
+            send_move_to_desk(desk_id, height_cm)
+        except urllib.error.HTTPError as error:
+            if error.code != 404:
+                raise
+    return result
 
 
 def get_desk_state(desk_id):

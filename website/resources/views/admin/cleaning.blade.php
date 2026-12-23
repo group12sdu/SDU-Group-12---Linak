@@ -57,8 +57,7 @@
                 </form>
                 <form method="POST" action="{{ route('admin.cleaning.end') }}">
                     @csrf
-                    <button type="submit" id="end-cleaning" @disabled(!$setting->active)>End cleaning mode (restore
-                        heights)</button>
+                    <button type="submit" id="end-cleaning" @disabled(!$setting->active)>End cleaning mode (move to presentation height)</button>
                 </form>
             </div>
         </article>

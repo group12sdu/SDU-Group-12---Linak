@@ -31,7 +31,7 @@ function makeCleaningDesk(int $number = 1): Desk
     ]);
 }
 
-test('an admin can save the cleaning schedule with a fixed height', function () {
+test('an admin can save the cleaning schedule with a cleaning mode', function () {
     $admin = makeCleaningAdmin();
 
     $this->actingAs($admin)
@@ -39,39 +39,50 @@ test('an admin can save the cleaning schedule with a fixed height', function () 
         ->put('/admin/cleaning', [
             'enabled' => '1',
             'time' => '21:30',
-            'height' => 120,
+            'mode' => 'cleaning_down',
         ])
         ->assertRedirect('/admin/cleaning');
 
     $this->assertDatabaseHas('cleaning_settings', [
         'enabled' => 1,
         'time' => '21:30',
-        'use_max' => 0,
-        'height' => 120,
+        'mode' => 'cleaning_down',
     ]);
 });
 
-test('an admin can start and end cleaning mode', function () {
+test('an admin can start cleaning up or cleaning down and end cleaning mode', function () {
     Http::fake(['*' => Http::response(['status' => 'ok'], 200)]);
     $admin = makeCleaningAdmin();
-    makeCleaningDesk();
+    $desk = makeCleaningDesk();
 
     $this->actingAs($admin)
         ->from('/admin/cleaning')
-        ->post('/admin/cleaning/start')
+        ->post('/admin/cleaning/start', ['mode' => 'cleaning_up'])
         ->assertRedirect('/admin/cleaning');
 
-    expect(CleaningSetting::current()->active)->toBeTrue();
+    expect(CleaningSetting::current()->active)->toBeTrue()
+        ->and(CleaningSetting::current()->mode)->toBe('cleaning_up');
+
+    $this->actingAs($admin)
+        ->from('/admin/cleaning')
+        ->post('/admin/cleaning/start', ['mode' => 'presentation'])
+        ->assertRedirect('/admin/cleaning');
+
+    expect(CleaningSetting::current()->active)->toBeTrue()
+        ->and(CleaningSetting::current()->mode)->toBe('presentation')
+        ->and($desk->fresh()->previous_height)->toBe(80);
 
     $this->actingAs($admin)
         ->from('/admin/cleaning')
         ->post('/admin/cleaning/end')
         ->assertRedirect('/admin/cleaning');
 
-    expect(CleaningSetting::current()->active)->toBeFalse();
-    Http::assertSent(fn ($request) => $request->method() === 'POST'
-        && str_ends_with($request->url(), '/api/cleaning/start'));
-    Http::assertSent(fn ($request) => $request->method() === 'POST'
+    expect(CleaningSetting::current()->active)->toBeFalse()
+        ->and($desk->fresh()->height)->toBe(80);
+    Http::assertSent(fn($request) => $request->method() === 'POST'
+        && str_ends_with($request->url(), '/api/cleaning/start')
+        && $request['mode'] === 'presentation');
+    Http::assertSent(fn($request) => $request->method() === 'POST'
         && str_ends_with($request->url(), '/api/cleaning/end'));
 });
 
@@ -101,7 +112,7 @@ test('scheduled cleaning is not marked as run when the backend rejects the reque
     ]);
     Http::fake(['*' => Http::response(['error' => 'simulator unavailable'], 503)]);
 
-    expect(fn () => app(CleaningService::class)->runScheduled())
+    expect(fn() => app(CleaningService::class)->runScheduled())
         ->toThrow(\Illuminate\Http\Client\RequestException::class);
 
     expect(CleaningSetting::current()->last_run_date)->toBeNull()

@@ -85,6 +85,6 @@ class CleaningController extends Controller
             return back()->with('toast', ['info', 'Cleaning mode is not on.']);
         }
 
-        return back()->with('toast', ['success', 'Cleaning mode ended: desks are returning to their previous heights.']);
+        return back()->with('toast', ['success', 'Cleaning mode ended: desks are moving to their presentation height.']);
     }
 }
