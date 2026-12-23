@@ -2,14 +2,17 @@
 #define HARDWARE_CONSTANTS_H
 
 #include <cstdint>
+#include "pico/stdlib.h"
 
 namespace hardware_constants{
     
     //gpio pins
+    constexpr uint RGB_LED_PIN{6};
     constexpr uint LED_PIN{7};
     constexpr uint BUTTON_PIN{10};
     constexpr uint BUZZER_PIN{20};
     constexpr uint POT_PIN{26};
+    
 
     //potentiometer stuff
     constexpr uint POT_ADC_INPUT {0};

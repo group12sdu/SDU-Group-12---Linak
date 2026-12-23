@@ -45,8 +45,13 @@ add_executable(HerdingModeRemote HerdingModeRemote.cpp
                 ./Hardware/i2c_bus.cpp
                 ./Hardware/display.cpp
                 ./Network/example_http_client_util.c
-                ./Network/wifi_module.cpp)
+                ./Network/wifi_module.cpp
+                ./Hardware/rgb_led.cpp
+                ./Hardware/feedback.cpp)
 
+pico_generate_pio_header(HerdingModeRemote
+        ${CMAKE_CURRENT_LIST_DIR}/Hardware/ws2812.pio
+)                
 pico_set_program_name(HerdingModeRemote "HerdingModeRemote")
 pico_set_program_version(HerdingModeRemote "0.1")
 
@@ -71,6 +76,8 @@ target_link_libraries(HerdingModeRemote
         pico_lwip_http
         pico_lwip_mbedtls
         pico_mbedtls
+        hardware_pio
+        hardware_clocks
         )
 
 pico_add_extra_outputs(HerdingModeRemote)

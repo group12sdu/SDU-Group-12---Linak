@@ -7,13 +7,24 @@ namespace hwc = hardware_constants;
 
 namespace{
     volatile bool initialized{false};
+    volatile bool state{false};
 }
 
 hw::led::led(){
-    // initialize the led light with gpio_init() 
-    // and make sure it can't be initialized twice
+    if (!initialized){
+        gpio_init(hwc::LED_PIN);
+        gpio_set_dir(hwc::LED_PIN, GPIO_OUT);
+        gpio_put(hwc::LED_PIN, false);
+        state = false;
+        initialized = true;
+    }
 }
 
 void hw::led::toggle(){
-    // toggle led light with gpio_put()
+    if (!initialized){
+        return;
+    }
+
+    state = !state;
+    gpio_put(hwc::LED_PIN, state);
 }
