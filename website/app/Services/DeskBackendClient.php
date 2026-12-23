@@ -6,12 +6,13 @@ use Illuminate\Support\Facades\Http;
 
 class DeskBackendClient
 {
-    public function pairDesk(string $sessionSecret, string $pairingCode): array
+    public function pairDesk(string $sessionSecret, string $pairingCode, ?string $deskId = null): array
     {
         return $this->request()
             ->post('/api/desks/pair', [
                 'session_secret' => $sessionSecret,
                 'pairing_code' => $pairingCode,
+                'desk_id' => $deskId,
             ])
             ->throw()
             ->json();

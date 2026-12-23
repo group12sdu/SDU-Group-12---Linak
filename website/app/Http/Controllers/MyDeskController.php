@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Desk;
 use App\Models\User;
 use App\Services\CleaningService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -41,7 +42,17 @@ class MyDeskController extends Controller
             'deskStates' => $deskStates,
             'stateError' => $stateError,
             'locked' => $this->cleaning->isActive(),
+            'pairedDeskId' => $request->session()->get('paired_desk_id'),
         ]);
+    }
+
+    public function deskStates(): JsonResponse
+    {
+        try {
+            return response()->json($this->deskBackend->getDeskStates());
+        } catch (RequestException|ConnectionException) {
+            return response()->json([], 503);
+        }
     }
 
     public function updatePreset(Request $request, string $kind): RedirectResponse
@@ -87,7 +98,7 @@ class MyDeskController extends Controller
         $sessionSecret = $desk->backend_session_secret ?: Str::random(64);
 
         try {
-            $response = $this->deskBackend->pairDesk($sessionSecret, (string) $pairingCode);
+            $response = $this->deskBackend->pairDesk($sessionSecret, (string) $pairingCode, $desk->code);
         } catch (RequestException) {
             return back()->with('toast', ['error', 'The desk backend rejected the pairing request.']);
         } catch (\Throwable) {
@@ -102,8 +113,19 @@ class MyDeskController extends Controller
             'backend_session_secret' => $sessionSecret,
             'backend_paired_at' => now(),
         ]);
+        $request->session()->put('paired_desk_id', $desk->id);
 
         return back()->with('toast', ['success', "Desk {$desk->code} paired successfully."]);
+    }
+
+    public function unpairDesk(Request $request, Desk $desk): RedirectResponse
+    {
+        $desk->update(['backend_session_secret' => null, 'backend_paired_at' => null]);
+        if ($request->session()->get('paired_desk_id') === $desk->id) {
+            $request->session()->forget('paired_desk_id');
+        }
+
+        return back()->with('toast', ['info', "Desk {$desk->code} unpaired."]);
     }
 
     public function moveDesk(Request $request, Desk $desk): RedirectResponse
@@ -160,6 +182,12 @@ class MyDeskController extends Controller
                 'error',
                 "You have no {$kind} preset yet. Set one first.",
             ]);
+        }
+
+        if ($desk = Desk::find($request->session()->get('paired_desk_id'))) {
+            $user->update(['desk_height' => $height]);
+
+            return $this->moveDesk($request, $desk);
         }
 
         $user->update(['desk_height' => $height]);

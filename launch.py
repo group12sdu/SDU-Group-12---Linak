@@ -191,7 +191,7 @@ def main():
         [
             sys.executable, "-u", "main.py", "--port", "8002",
             "--log-level", "CRITICAL",
-            "--no-user-simulation", "--desk-collision-chance", "3",
+            "--no-user-simulation", "--desk-collision-chance", "1",
             "--desk-poweroff-chance", "0",
         ],
         cwd=ROOT / "wifi2ble-box-simulator-main" / "simulator",

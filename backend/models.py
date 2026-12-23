@@ -1,7 +1,8 @@
 class PairDeskRequest:
-    def __init__(self, session_secret, pairing_code):
+    def __init__(self, session_secret, pairing_code, desk_id=None):
         self.session_secret = session_secret
         self.pairing_code = pairing_code
+        self.desk_id = desk_id
 
 class DeskMoveRequest:
     def __init__(self, session_secret, target_height_cm):

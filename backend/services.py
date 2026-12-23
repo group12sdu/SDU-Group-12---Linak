@@ -33,7 +33,10 @@ def send_move_to_desk(desk_id, target_height_cm):
 def pair_desk(data):
     main_connection = connect_main()
     main_cursor = main_connection.cursor()
-    main_cursor.execute("SELECT desk_token FROM desks WHERE pairing_code = %s", (data.pairing_code,))
+    if data.desk_id:
+        main_cursor.execute("SELECT desk_token FROM desks WHERE pairing_code = %s AND desk_id = %s", (data.pairing_code, data.desk_id))
+    else:
+        main_cursor.execute("SELECT desk_token FROM desks WHERE pairing_code = %s", (data.pairing_code,))
     desk_row = main_cursor.fetchone()
     main_cursor.close()
     main_connection.close()

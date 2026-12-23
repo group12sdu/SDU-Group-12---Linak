@@ -120,7 +120,7 @@ def pair():
     data, error = json_body(["session_secret", "pairing_code"])
     if error:
         return error
-    req = models.PairDeskRequest(data["session_secret"], data["pairing_code"])
+    req = models.PairDeskRequest(data["session_secret"], data["pairing_code"], data.get("desk_id"))
     result = services.pair_desk(req)
     return jsonify(result), 404 if "error" in result else 201
 

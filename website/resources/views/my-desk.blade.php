@@ -108,8 +108,12 @@
                                     <span @class(['desk-mode', 'is-standing' => $desk->mode === 'Standing', 'is-cleaning' => $desk->mode === 'Cleaning'])>{{ ($liveState['availability'] ?? null) === 'powered_off' ? 'Powered off' : ($liveState['status'] ?? $desk->mode) }}</span>
                                 </td>
                                 <td>
-                                    @if ($desk->backend_paired_at)
+                                    @if ($desk->backend_paired_at || $pairedDeskId === $desk->id)
                                         <span class="desk-mode is-standing">Paired</span>
+                                        <form method="POST" action="{{ route('desks.unpair', $desk) }}">
+                                            @csrf
+                                            <button type="submit">Unpair</button>
+                                        </form>
                                     @else
                                         <form method="POST" action="{{ route('desks.pair', $desk) }}" class="actions pairing-form">
                                             @csrf
@@ -141,4 +145,22 @@
             </div>
         </article>
     </section>
+
+    <script>
+        setInterval(function () {
+            fetch('/desks/states')
+                .then(function (response) {
+                    return response.json();
+                })
+                .then(function (states) {
+                    for (var row of document.querySelectorAll('tr[data-desk-id]')) {
+                        var desk = states[row.dataset.deskId];
+                        if (desk) {
+                            row.querySelector('.desk-height').textContent = desk.current_height_cm + ' cm';
+                            row.querySelector('.desk-mode').textContent = desk.status;
+                        }
+                    }
+                });
+        }, 1000);
+    </script>
 @endsection
