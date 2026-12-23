@@ -1,25 +1,41 @@
+% !TEX root = ../main.tex
 \chapter{Methodology}
 \label{chap:methodology}
 
-[Describes the approach and techniques employed to address the problem. This could include research methods, tools, technologies, and frameworks used during the project and the 3rd semester courses.
+This chapter describes the methodology used throughout the development of the semester project. It outlines the approaches that were taken, and the methods and tools that were used.
 
-You build the project based on the experience and knowledge accumulated during the previous semesters---don't forget that.]
+\section{Development Methodology}
+\label{sec:development_methodology}
 
-\begin{figure}[htbp]
-    \centering
-    \begin{tikzpicture}
-        \draw[thick, fill=gray!10, rounded corners=4pt] (0,0) rectangle (10, 4);
-        \node at (5, 2) {\large \textbf{[An example figure placeholder]}};
-    \end{tikzpicture}
-    \caption{An example figure}
-    \label{fig:example_figure}
-\end{figure}
+The project used the Scrum framework for organizing and managing the development process, following the Agile methodology. This approach was chosen to manage the project in a way that is both structured and flexible. The development was divided into multiple sprints, each focusing on specific tasks and objectives.
 
-\section{[Sub-section]}
-\label{sec:methodology_subsection}
-[Lorem ipsum]
+In the beginning of the development process, both administrative and engineering responsibilities were distributed among the group members. The administrative responsibilities included meeting coordinator, meeting moderator, Scrum leader, log keepers, and a person responsible for communication with the supervisor. The engineering responsibilities included website development, backend application development, database management, WiFi2BLE simulator integration, and embedded controller development. This allowed the individual components to be built simultaneously, making the development process more efficient.
 
-\subsection{[Sub-sub-section]}
-\label{subsec:methodology_subsubsection}
-[Lorem ipsum]
+Jira was used to manage and track the tasks assigned to individual team members. It provided an overview of the work needed to be done and helped monitor the progress of the development tasks. Team meetings, where progress was discussed and problems were addressed, were held every Sunday morning, with occasional meetings throughout the week.
 
+At the end of each sprint, all the completed work was evaluated within the group. This allowed the team to review progress, identify unfinished tasks and determine priorities for the following development stage.
+
+\section{Requirements Analysis and Planning}
+\label{sec:requirements_analysis_planning}
+
+The requirements analysis started after a presentation of the semester project from a university lecturer and a LINAK representative at the start of the semester. That presentation set out the project goal and provided initial context to work from to understand what the result was supposed to be.
+
+To work out the direction of the project, a series of brainstorming sessions and group discussions were conducted. The aim was to find an innovative functionality that could be added to the LINAK adjustable desk. The development team went through several options and ultimately settled on the idea of height presets for the users, and room presets for building management. The concept of the presets was that users would be able to save their preferred desk heights, both sitting and standing, and then set the desk to the desired height when required. Furthermore, the concept for cleaning mode was that an admin would be able to set either the maximum possible height or a custom height to which all available desks would rise at a specific time of the day, together with the option to manually start and end the mode.
+
+Once the overall concept was established, the team went on to define the functionality and requirements needed to explain the proposed solution. Those requirements formed the basis for the design and implementation of the system.
+
+\section{Design and Implementation Methods}
+\label{sec:design_implementation_methods}
+
+After establishing the project requirements, development proceeded with designing the system architecture and planning its individual components. Several diagrams were created to visualize the structure of the solution, the relationships between its components, and the communication process involved.
+
+A system architecture diagram was created to illustrate the overall structure of the solution and how its individual components communicate with each other. It shows the connection between the website, backend, database, WiFi2BLE component, Raspberry Pi Pico W, and LINAK desk. An ERD (Entity-Relationship Diagram) was also designed to define the database structure, including the main entities, their attributes, and relationships. Additionally, a sequence diagram was created to describe the process of adjusting the desk height, illustrating the communication between the different components involved in the operation.
+
+Git and GitHub were used by all team members for version control and collaboration. This allowed developers to manage changes to the code and keep track of development progress. The individual components were initially developed separately by their respective team members and once developed, integrated into the system.
+
+\section{Testing and Evaluation Methods}
+\label{sec:testing_evaluation_methods}
+
+Both manual testing and automated unit and integration tests were used to verify the system's functionality and identify potential errors that arose during development. Since the project involved controlling a physical LINAK desk, which was not accessible at all times during the development, the university provided a WiFi2BLE box and desk simulation that was used to test the system.
+
+The testing covered several aspects of the application, including user authentication, administrative employee management, desk pairing and desk control, starting and ending the implemented modes, and communication between the website and backend. Pest/PHPUnit tests were created for Laravel, and Python unit test suites were implemented for the backend.

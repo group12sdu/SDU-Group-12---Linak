@@ -1,21 +1,43 @@
+% !TEX root = ../main.tex
 \chapter{Introduction}
 \label{chap:introduction}
 
-[Provides an overview of the project, including the context, objectives, scope, and importance. This includes the desk use case as well the 3rd semester structure. It explains the problem being addressed and sets the stage for the subsequent chapters.]
+Motorised desks with adjustable height are widely used in modern office environments to improve employees' working conditions and health. This project aims to enhance office organisation by providing a distributed software system with an embedded component.
+
+The uniDesk project collects desk usage data, such as position and errors, through an API provided by the WiFi2BLE box, and allows users to customise their desk position presets through a website-based user interface.
+
+Carried out as the third-semester project of the BSc in Software Engineering at SDU, it applies knowledge from the following courses: Web Development, Data Management, Operating Systems and Distributed Systems as well as Programming for Hardware-Constrained Environments. The following chapters of this report outline the methodology, problem analysis, requirements, design, implementation, validation and conclusion of the project, including possible improvements.
 
 \section{Motivation}
 \label{sec:motivation}
-[Lorem ipsum]
+
+Office workers are among the occupational groups most affected by prolonged sitting. In a study that utilised accelerometers to determine desk position, employees were found to be sedentary for more than 80\% of their working hours \cite{parry2013contribution}. Sedentary behaviour has been linked to increased risks of mortality and cardiometabolic disorders \cite{biswas2015sedentary}.
+
+Height-adjustable desks are the most sensible and effective solution for reducing employees' time spent seated without compromising work efficiency or comfort \cite{karakolis2014impact}. The mere option of a standing desk, however, provides little encouragement and does not increase the likelihood of its use \cite{sharma2019sitstand}. Thus, equipment alone is not enough to bring meaningful change in employees' habits.
+
+An additional issue arises in certain office arrangements where multiple people share the same desk. Each person naturally has a different preferred height, so the first minutes of the working day are spent readjusting the desk to suit their preferences. Such friction may discourage the intended use of the desk's adjustability. The same applies to facility managers and cleaning staff, who have no simple way to prepare desks for maintenance or cleaning at the end of the day.
+
+The proposed solution aims to make using motorised desks comfortable and healthy, without forcing employees to do so, while allowing swift access to personalised height presets. To mitigate monitoring and privacy concerns, the system should not compare employees or show their data to their employer or other co-workers.
 
 \section{Objective}
 \label{sec:objective}
-[Lorem ipsum]
+
+The aim of this project is to deliver a validated uniDesk prototype that stores individual employees' height presets and applies them remotely to LINAK adjustable desks, as well as managing group presets from a physical controller or website within a multi-user office setting. To achieve this, the project pursues several main objectives:
+
+\begin{itemize}
+    \item Desk communication, achieved by developing a backend service that reads the desk's current state as well as user and room presets, and changes the desk height via the WiFi2BLE box (simulated using Python).
+    \item A relational database that stores rooms, individual desks, users, and presets.
+    \item A web application that provides an accessible browser-based interface for employees to handle remote desk adjustment and preset management.
+    \item Role-based access control that separates employee and administrator functions.
+    \item An embedded physical controller, in this case a Raspberry Pi Pico W, that applies a stored group preset with a click of a button.
+    \item Unit tests and integration tests to validate and verify the system against the simulator, including test data from a fictional office facility consisting of three floors, each containing four rooms and housing sixteen desks per room.
+\end{itemize}
 
 \section{Delimitation}
 \label{sec:delimitation}
-[After introducing the project and its objectives, include a paragraph explaining:
-\begin{itemize}
-    \item What the project will not address (e.g., specific features, areas, or use cases that are out of scope)
-    \item Constraints or limitations (e.g., time, budget, technology, or resources)
-\end{itemize}]
 
+The scope of the project is limited to developing a functional prototype that demonstrates the integration of a distributed software system with LINAK adjustable desks. The system is based on a predefined structure of rooms and desks.
+
+With regard to desk supervision, the project focuses on making available information accessible to individual users and does not attempt to provide medical assessments, diagnose health conditions, or enforce specific work schedules or sitting and standing habits.
+
+The system will be evaluated using unit and integration tests against the WiFi2BLE simulator, with the test environment representing a fictional, predetermined company of limited size.

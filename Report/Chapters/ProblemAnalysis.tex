@@ -1,13 +1,42 @@
+% !TEX root = ../main.tex
 \chapter{Problem Analysis}
 \label{chap:problem_analysis}
 
-[A detailed breakdown of the problem being tackled. This section analyses the key challenges, potential bottlenecks, and constraints. It may also include a review of related work or literature.]
+\section{Problem Introduction}
+\label{sec:problem_introduction}
 
-\section{[Sub-section]}
-\label{sec:problem_analysis_subsection}
-[Lorem ipsum]
+A 12-year study focused on the consequences of prolonged sitting at work supports the argument that prolonged sedentary periods carry a risk that can be mitigated with even a minor increase in movement, such as an occasional walk during a break \cite{occupational_sitting_2024}. Proposed solutions for office workers to increase their daily activity include free desk allocation and height-adjustable desks that allow them to stand while working. In addition, for office employees to take full advantage of these amenities, an efficient system for managing the individual adjustable desks must be in place. A tool is needed that allows employees to have personalised working environments regardless of the desk they choose for the day, while at the same time simplifying maintenance tasks such as cleaning and repairs.
 
-\subsection{[Sub-sub-section]}
-\label{subsec:problem_analysis_subsubsection}
-[Lorem ipsum]
+\section{Project Solution}
+\label{sec:project_solution}
 
+In offices with height-adjustable desks, the benefits are often not realised, and workers remain sedentary most of the time. Possible reasons for this include reluctance to raise their desks and adjust them to the correct height each time they enter the office.
+
+Another organisational problem addressed by this project, which may encourage larger offices to install height-adjustable desks, is the need for an efficient way to synchronise desk heights for event preparation and marketing.
+
+Solutions to these problems include personal presets for employees that can be applied to any desk. This allows workers to set two heights, one for sitting and one for standing, and alternate freely between them. Cleaning and organisational staff have access to room presets that set desks to a uniform height.
+
+\section{Challenges}
+\label{sec:challenges}
+
+The primary challenge in this project was connecting the individual modules. The backend was the most involved module, as all requests and data from the other modules and the WiFi2BLE box pass through it. Keeping information synchronised between the different modules proved to be a priority. Communication delays or interruptions would result in outdated or incorrect information being displayed.
+
+\section{Role-Based Access}
+\label{sec:role_based_access}
+
+Security is another important aspect of the system, as employees and admins have different responsibilities and access requirements. Employees should only be able to control desks they are authorised to use, while admins require larger access to multiple desks. Therefore, the system must prevent unauthorised access to desk controls.
+
+\section{Bottlenecks}
+\label{sec:bottlenecks}
+
+Potential bottlenecks may occur when multiple desks are controlled simultaneously. For example, when an admin wants to adjust all desks to the same height, the backend must process and forward the movement requests to the corresponding desks; depending on the number of connected desks, this may cause delays. Another potential bottleneck is the synchronisation of desk information: when both the website and the embedded element send a request, the backend must process both and send only one.
+
+\section{Constraints}
+\label{sec:constraints}
+
+The project is also constrained by a multitude of factors. The primary constraint is the lack of ability to test the system in a real scenario, as only a simulator is available to the team. Secondly, the developers are students in the process of completing their education, which brings about a lack of knowledge and applicable experience. In addition, the mandatory use of the Pico board brought about constraints of its own.
+
+\section{Conclusion}
+\label{sec:problem_analysis_conclusion}
+
+Overall, the project addresses both the limited use of height-adjustable desks and the challenges of managing multiple desks in an office environment. The focus remained on maintaining reliable communication between the system's modules and ensuring accurate data synchronisation.
